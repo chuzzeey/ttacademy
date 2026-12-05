@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileImage, LoaderCircle, LockKeyhole, Upload, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, FileImage, LoaderCircle, LockKeyhole, Upload, X } from "lucide-react"
 import { COURSE_CATALOG } from "@/lib/course-catalog"
 
 type Step = 0 | 1 | 2
@@ -142,56 +142,82 @@ export default function PaymentProofSubmission({ modalOnly = false }: { modalOnl
       </div>
     </section>}
     {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07152f]/70 p-3 backdrop-blur-sm sm:p-6" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) close()
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="proof-dialog-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-[1.75rem] border border-white/70 bg-white shadow-[0_30px_100px_-24px_rgba(15,23,42,.55)] sm:max-h-[calc(100dvh-3rem)]">
+          <section role="dialog" aria-modal="true" aria-labelledby="proof-dialog-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#b6f238]/50 bg-white shadow-[0_30px_100px_-24px_rgba(7,21,47,.65)] sm:max-h-[calc(100dvh-3rem)]">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-7">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-700">Payment verification</p>
-                <h2 id="proof-dialog-title" className="mt-1 text-xl font-semibold tracking-tight text-slate-950">Submit your payment proof</h2>
-                {!success && <p className="mt-2 text-xs text-slate-500">Step {step + 1} of 3</p>}
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#426511]">Payment verification</p>
+                <h2 id="proof-dialog-title" className="mt-1 text-xl font-bold tracking-tight text-[#07152f]">Submit your payment proof</h2>
+                {!success && (
+                  <>
+                    <p className="mt-2 text-xs font-medium text-slate-500">Step {step + 1} of 3</p>
+                    <div className="mt-2 flex gap-1.5" aria-hidden="true">
+                      {[0, 1, 2].map((progressStep) => (
+                        <span
+                          key={progressStep}
+                          className={`h-1 w-10 rounded-full ${progressStep <= step ? "bg-[#b6f238]" : "bg-slate-200"}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-              <button type="button" onClick={close} disabled={checking || submitting} aria-label="Close payment proof form" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50">
+              <button type="button" onClick={close} disabled={checking || submitting} aria-label="Close payment proof form" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-[#f2ffdc] hover:text-[#07152f] disabled:opacity-50">
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
 
             {success ? (
               <div className="px-6 py-10 text-center sm:px-10">
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-700"><CheckCircle2 aria-hidden="true" className="h-9 w-9" /></span>
-                <h3 className="mt-5 text-xl font-semibold text-slate-950">Proof received</h3>
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f2ffdc] text-[#426511]"><CheckCircle2 aria-hidden="true" className="h-9 w-9" /></span>
+                <h3 className="mt-5 text-xl font-bold text-[#07152f]">Proof received</h3>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-600">Thanks! Our team will review your payment and email you with an update.</p>
-                <button type="button" onClick={close} className="mt-7 min-h-11 rounded-xl bg-blue-700 px-6 text-sm font-semibold text-white transition hover:bg-blue-800">Done</button>
+                <button type="button" onClick={close} className="mt-7 min-h-11 rounded-xl bg-[#07152f] px-6 text-sm font-bold text-white transition hover:bg-[#0c1b38]">Done</button>
               </div>
             ) : (
               <>
                 <div key={step} className={`min-h-[300px] px-5 py-6 sm:px-7 sm:py-8 ${direction === "next" ? "payment-proof-step-next" : "payment-proof-step-previous"}`}>
                   {step === 0 && (
                     <div>
-                      <label htmlFor="proof-course" className="block text-sm font-semibold text-slate-900">Which course did you pay for?</label>
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#426511]">Already paid?</p>
+                      <label htmlFor="proof-course" className="block text-lg font-bold tracking-tight text-[#07152f]">Which course did you pay for?</label>
                       <p className="mt-1 text-sm text-slate-500">Select the course linked to your student ID.</p>
-                      <select id="proof-course" value={course} onChange={(event) => setCourse(event.target.value)} className="mt-5 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
+                      <select id="proof-course" value={course} onChange={(event) => setCourse(event.target.value)} className="mt-5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-[#07152f] outline-none transition focus:border-[#86b82a] focus:ring-4 focus:ring-[#b6f238]/25">
                         <option value="">Select your course</option>
                         {COURSE_CATALOG.map(({ title }) => <option key={title} value={title.toLowerCase()}>{title}</option>)}
                       </select>
+                      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-[#f7f9f2] p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-sm font-bold text-[#07152f]">Not enrolled yet?</p>
+                          <p className="mt-1 text-xs leading-5 text-slate-600">Enroll first to get your student ID.</p>
+                        </div>
+                        <a
+                          href="/academy/about#enroll"
+                          onClick={close}
+                          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#07152f]/15 bg-white px-4 text-sm font-bold text-[#07152f] transition hover:border-[#86b82a] hover:bg-[#f2ffdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#86b82a] focus-visible:ring-offset-2"
+                        >
+                          Enroll now <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                        </a>
+                      </div>
                     </div>
                   )}
                   {step === 1 && (
                     <div>
-                      <label htmlFor="proof-student-id" className="block text-sm font-semibold text-slate-900">Enter your student ID</label>
+                      <label htmlFor="proof-student-id" className="block text-lg font-bold tracking-tight text-[#07152f]">Enter your student ID</label>
                       <p className="mt-1 text-sm text-slate-500">We’ll check that it belongs to {selectedCourseTitle} before accepting your proof.</p>
                       <input id="proof-student-id" autoComplete="off" value={studentCode} onChange={(event) => setStudentCode(event.target.value)} onKeyDown={(event) => {
                         if (event.key === "Enter" && studentCode.trim() && !checking) void verifyStudent()
-                      }} placeholder="For example, TTA-12345A" className="mt-5 min-h-12 w-full rounded-xl border border-slate-200 px-4 text-sm uppercase text-slate-900 outline-none placeholder:normal-case placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+                      }} placeholder="For example, TTA-12345A" className="mt-5 min-h-12 w-full rounded-xl border border-slate-300 px-4 text-sm uppercase text-[#07152f] outline-none placeholder:normal-case placeholder:text-slate-400 focus:border-[#86b82a] focus:ring-4 focus:ring-[#b6f238]/25" />
                       <p className="mt-3 flex items-center gap-2 text-xs text-slate-500"><LockKeyhole aria-hidden="true" className="h-4 w-4" />Your ID is only used to locate your enrollment.</p>
                     </div>
                   )}
                   {step === 2 && (
                     <div>
-                      <div className="mb-5 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-blue-700"><Check aria-hidden="true" className="h-5 w-5" /></span>
-                        <div className="min-w-0"><p className="text-xs font-semibold text-blue-900">Student ID verified</p><p className="mt-0.5 truncate text-xs text-slate-600">{studentCode.trim()} · {selectedCourseTitle}</p></div>
+                      <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#b6f238]/70 bg-[#f2ffdc] p-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#426511]"><Check aria-hidden="true" className="h-5 w-5" /></span>
+                        <div className="min-w-0"><p className="text-xs font-bold text-[#07152f]">Student ID verified</p><p className="mt-0.5 truncate text-xs text-slate-600">{studentCode.trim()} · {selectedCourseTitle}</p></div>
                       </div>
                       <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" onChange={(event) => {
                         const selected = event.target.files?.[0] ?? null
@@ -211,8 +237,8 @@ export default function PaymentProofSubmission({ modalOnly = false }: { modalOnl
                         }
                         setProof(selected)
                       }} />
-                      <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-44 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 px-5 py-7 text-center transition hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-blue-700 shadow-sm">{proof ? <FileImage aria-hidden="true" className="h-6 w-6" /> : <Upload aria-hidden="true" className="h-6 w-6" />}</span>
+                      <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-44 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#b6f238] bg-[#f7f9f2] px-5 py-7 text-center transition hover:border-[#86b82a] hover:bg-[#f2ffdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#86b82a]">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#426511] shadow-sm">{proof ? <FileImage aria-hidden="true" className="h-6 w-6" /> : <Upload aria-hidden="true" className="h-6 w-6" />}</span>
                         <span className="mt-3 max-w-full truncate text-sm font-semibold text-slate-900">{proof?.name ?? "Choose your payment receipt"}</span>
                         <span className="mt-1 text-xs text-slate-500">{proof ? `${(proof.size / 1024 / 1024).toFixed(2)} MB · Click to change` : "One image · JPG, PNG, WebP, AVIF or GIF · Up to 15 MB"}</span>
                       </button>
@@ -226,15 +252,15 @@ export default function PaymentProofSubmission({ modalOnly = false }: { modalOnl
                     <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
                   </button>
                   {step < 1 ? (
-                    <button type="button" disabled={!course} onClick={() => moveTo(1, "next")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
-                      Continue <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    <button type="button" disabled={!course} onClick={() => moveTo(1, "next")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07152f] px-5 text-sm font-bold text-white transition hover:bg-[#0c1b38] disabled:cursor-not-allowed disabled:opacity-50">
+                      Continue to ID verification <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </button>
                   ) : step === 1 ? (
-                    <button type="button" disabled={!studentCode.trim() || checking} onClick={() => void verifyStudent()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="button" disabled={!studentCode.trim() || checking} onClick={() => void verifyStudent()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07152f] px-5 text-sm font-bold text-white transition hover:bg-[#0c1b38] disabled:cursor-not-allowed disabled:opacity-50">
                       {checking ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> Checking student ID…</> : <>Verify and continue <ArrowRight aria-hidden="true" className="h-4 w-4" /></>}
                     </button>
                   ) : (
-                    <button type="button" disabled={!proof || submitting} onClick={() => void submitProof()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="button" disabled={!proof || submitting} onClick={() => void submitProof()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#07152f] px-5 text-sm font-bold text-white transition hover:bg-[#0c1b38] disabled:cursor-not-allowed disabled:opacity-50">
                       {submitting ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> Submitting proof…</> : <><Upload aria-hidden="true" className="h-4 w-4" /> Submit proof</>}
                     </button>
                   )}
