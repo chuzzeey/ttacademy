@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { benefits, courses, values } from '../lib/content';
 import { courseIcons } from '../../lib/course-icons';
-import { socialLinks } from '../../lib/social-links';
+import { academySocialLinks } from '../../lib/social-links';
 import ApplicationModal from './application-modal';
 
 type SitePage = 'home' | 'courses' | 'about' | 'contact';
@@ -916,10 +916,11 @@ export default function Site({ page }: { page: SitePage }) {
               <p>Follow our channels for updates, inspiration, and ways to get in touch.</p>
             </div>
             <div className="social-contact-grid">
-              {socialLinks.map((social) => (
+              {academySocialLinks.map((social) => (
                 <a
                   className="social-contact-card"
                   key={social.id}
+                  data-platform={social.id}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -932,7 +933,6 @@ export default function Site({ page }: { page: SitePage }) {
                     <strong>{social.name}</strong>
                     <small>{social.handle}</small>
                   </span>
-                  <span className="social-contact-arrow" aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>

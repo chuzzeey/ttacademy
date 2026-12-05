@@ -64,7 +64,7 @@ const Benefits = () => (
         <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-500">Follow our WhatsApp channel for academy updates.</p>
             <a
-                href="https://whatsapp.com/channel/0029Vb7yD0fBA1f1GHOHqJ2l"
+                href="https://whatsapp.com/channel/0029Vb9IAqRJUM2jVeBeA52C"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 motion-reduce:transform-none"

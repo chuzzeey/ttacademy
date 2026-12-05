@@ -3,9 +3,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { Check, Copy, LoaderCircle, Menu, X } from 'lucide-react'
 import { COURSE_CATALOG } from '@/lib/course-catalog'
+import { socialLinks } from '@/lib/social-links'
 import PaymentProofSubmission from './payment-proof-submission'
 import WhatsAppButton from './whatsapp'
 import MainSiteBrand from './main-site-brand'
+
+const instagramLink = socialLinks.find(({ id }) => id === "instagram")
 
 const AFRICAN_COUNTRIES = [
   { code: "NG", name: "Nigeria", dial: "+234" },
@@ -673,7 +676,26 @@ export default function Contact() {
               <p className="text-base font-semibold tracking-tight text-slate-950">Stay updated!</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">Get academy announcements, updates, and news.</p>
             </div>
-            <WhatsAppButton />
+            <div className="flex flex-col items-stretch gap-3 sm:shrink-0 sm:items-end">
+              <WhatsAppButton />
+              {instagramLink && (
+                <a
+                  href={instagramLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Tech Trailblazer Academy on Instagram"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#C13584]/20 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-[#C13584]/40 hover:bg-[#fff7fb] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C13584] focus-visible:ring-offset-2"
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0"
+                    viewBox="0 0 24 24"
+                    dangerouslySetInnerHTML={{ __html: instagramLink.svg }}
+                  />
+                  Follow us on Instagram
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -722,8 +744,8 @@ export default function Contact() {
             <p>Please keep your contact details accessible and watch out for our follow up message.</p>
           </div>
           <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-5 py-5">
-            <h3 className="text-base font-semibold text-slate-950">Join our WhatsApp community</h3>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Connect with other learners and stay up to date while you wait for your application follow-up.</p>
+            <h3 className="text-base font-semibold text-slate-950">Follow our WhatsApp channel</h3>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Get academy announcements and updates while you wait for your application follow-up.</p>
             <div className="mt-4">
               <WhatsAppButton />
             </div>

@@ -80,8 +80,7 @@ const structuredData = {
   "url": "https://www.techtailblazeracademy.site",
   "logo": "https://www.techtailblazeracademy.site/main-site-logo.webp",
   "sameAs": [
-    ...socialLinks.map(({ href }) => href),
-    "https://linkedin.com/company/techtrailblazer-academy"
+    ...socialLinks.map(({ href }) => href)
   ],
   "offers": {
     "@type": "EducationalOccupationalProgram",

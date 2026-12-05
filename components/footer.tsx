@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { socialLinks } from '@/lib/social-links'
+import { socialLinks, tiktokSocialLink } from '@/lib/social-links'
 import MainSiteBrand from './main-site-brand'
 
 const Footer = () => {
@@ -49,9 +49,9 @@ const Footer = () => {
 
                 {/* Bottom Bar */}
                 <div className="flex flex-col items-center justify-between gap-6 pt-7 sm:flex-row">
-                    {/* Social Icons */}
+                    {/* Social icons */}
                     <div className="flex gap-2">
-                        {socialLinks.map((social) => (
+                        {[...socialLinks, tiktokSocialLink].map((social) => (
                             <a
                                 key={social.id}
                                 aria-label={`Tech Trailblazer Academy on ${social.name}`}
@@ -60,7 +60,12 @@ const Footer = () => {
                                 rel="noopener noreferrer"
                                 className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:text-emerald-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
                             >
-                                <svg className="pointer-events-none h-4 w-4" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: social.svg }} />
+                                <svg
+                                    className="pointer-events-none h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                    dangerouslySetInnerHTML={{ __html: social.svg }}
+                                />
                             </a>
                         ))}
                     </div>

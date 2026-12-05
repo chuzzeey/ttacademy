@@ -1,7 +1,7 @@
 'use client';
 
 import AcademyBrand from './academy-brand';
-import { socialLinks } from '@/lib/social-links';
+import { academySocialLinks } from '@/lib/social-links';
 import { OPEN_ACADEMY_PAYMENT_EVENT } from '@/components/payment-proof-submission';
 
 export default function AcademyFooter() {
@@ -32,7 +32,7 @@ export default function AcademyFooter() {
           <span>Tech Trailblazer Academy · Learn deeply. Stand out.</span>
           <span>For the next generation of African tech talent.</span>
           <div className="academy-social-links" aria-label="Follow Tech Trailblazer Academy">
-            {socialLinks.map((social) => (
+            {academySocialLinks.map((social) => (
               <a
                 key={social.id}
                 aria-label={`Tech Trailblazer Academy on ${social.name}`}

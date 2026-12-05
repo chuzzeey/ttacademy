@@ -1796,6 +1796,22 @@ p {
   color: #166534;
 }
 
+.social-contact-card[data-platform="instagram"] .social-contact-icon {
+  background: #f4eef5;
+}
+
+.social-contact-card[data-platform="facebook"] .social-contact-icon {
+  background: #edf3fc;
+}
+
+.social-contact-card[data-platform="whatsapp"] .social-contact-icon {
+  background: #eef5ef;
+}
+
+.social-contact-card[data-platform="tiktok"] .social-contact-icon {
+  background: #f0eff3;
+}
+
 .social-contact-icon svg {
   width: 23px;
   height: 23px;
@@ -1818,12 +1834,6 @@ p {
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.social-contact-arrow {
-  margin-left: auto;
-  color: #638a20;
-  font-size: 18px;
 }
 
 .visually-hidden {

@@ -12,7 +12,7 @@ const Join = () => (
                     Learn alongside a community.
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300 sm:text-base">
-                    Start your learning journey now and connect with other learners.
+                    Follow us on TikTok for academy updates and announcements.
                 </p>
                 <div className="mt-6">
                     <SocialFollowButton />

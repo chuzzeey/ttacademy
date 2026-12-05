@@ -14,10 +14,7 @@ const countries = [
   { code: 'DZ', name: 'Algeria', dial: '+213' },
 ];
 
-const whatsappSupportUrl =
-  'https://wa.me/2348034826276?text=' +
-  encodeURIComponent('Hello Tech Trailblazer Academy, I need help with my application.');
-const whatsappCommunityUrl = 'https://whatsapp.com/channel/0029Vb7yD0fBA1f1GHOHqJ2l';
+const whatsappChannelUrl = 'https://whatsapp.com/channel/0029Vb9IAqRJUM2jVeBeA52C';
 
 interface ApplicationModalProps {
   open: boolean;
@@ -212,16 +209,13 @@ export default function ApplicationModal({
               Once your classroom access is approved, use this ID to sign in. We’ll send a one-time
               verification code to your registered email.
             </p>
-            <a className="whatsapp-button" href={whatsappSupportUrl} target="_blank" rel="noreferrer">
-              Need help? Verify with our team on WhatsApp
-            </a>
             <a
               className="community-button"
-              href={whatsappCommunityUrl}
+              href={whatsappChannelUrl}
               target="_blank"
               rel="noreferrer"
             >
-              Join our WhatsApp community
+              Follow our WhatsApp channel
             </a>
             <button className="application-done" type="button" onClick={() => dialogRef.current?.close()}>
               Done

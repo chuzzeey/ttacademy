@@ -25,7 +25,7 @@ export const emailTemplates: EmailTemplate[] = [
     name: "Payment confirmation",
     description: "Confirm a learner's payment and enrollment status.",
     subject: "Payment confirmation - Tech Trailblazer Academy",
-    body: "Hi {{name}},\n\nWe are pleased to inform you that we have received your payment (N50,000 only) toward becoming a *{{course}}* student at Tech Trailblazer Academy.\n\nYour spot has been confirmed and reserved. We are thrilled to have you join us! We will share your onboarding details, schedule, and next steps shortly.\n\nFollow us:\n{{social_links}}\n\nIf you have any questions in the meantime, feel free to reply to this email or leave us a message on WhatsApp: +234 803 482 6276 (https://wa.me/2348034826276).\n\nBest regards,\nTech Trailblazer Academy Team",
+    body: "Hi {{name}},\n\nWe are pleased to inform you that we have received your payment (N50,000 only) toward becoming a *{{course}}* student at Tech Trailblazer Academy.\n\nYour spot has been confirmed and reserved. We are thrilled to have you join us! We will share your onboarding details, schedule, and next steps shortly.\n\nFollow us:\n{{social_links}}\n\nFor academy updates, follow our WhatsApp channel: https://whatsapp.com/channel/0029Vb9IAqRJUM2jVeBeA52C.\n\nBest regards,\nTech Trailblazer Academy Team",
   },
   {
     id: "payment-proof-rejection",
