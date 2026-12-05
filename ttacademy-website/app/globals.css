@@ -251,12 +251,196 @@ p {
   line-height: 1.55;
 }
 
+.cohort-countdown {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: min(820px, 100%);
+  margin-top: 34px;
+  padding: 22px 22px 24px;
+  border: 3px solid var(--navy);
+  border-radius: 18px 7px 18px 7px;
+  background: var(--navy);
+  box-shadow:
+    8px 8px 0 var(--lime),
+    12px 12px 0 rgba(7, 21, 47, .12);
+  text-align: left;
+}
+
+.cohort-countdown::after {
+  content: '◆  ✦  ◆';
+  position: absolute;
+  right: 18px;
+  bottom: -29px;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  transform: rotate(4deg);
+}
+
+.cohort-countdown-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: -4px 4px 16px;
+  color: #fff;
+}
+
+.cohort-countdown-logo {
+  display: block;
+  width: clamp(112px, 18%, 156px);
+  height: auto;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+
+.cohort-countdown-details {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cohort-countdown-heading > span {
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 rgba(182, 242, 56, .48);
+}
+
+.cohort-countdown-heading > strong {
+  color: var(--lime);
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: clamp(15px, 2vw, 21px);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 rgba(7, 21, 47, .35);
+}
+
+.cohort-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cohort-countdown-block {
+  display: flex;
+  min-height: 116px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(182, 242, 56, .58);
+  border-radius: 9px 4px 9px 4px;
+  background: #fff;
+  box-shadow:
+    0 5px 0 rgba(182, 242, 56, .78),
+    0 8px 14px rgba(7, 21, 47, .2);
+}
+
+.cohort-countdown-block:nth-child(2) {
+  background: var(--lime-light);
+}
+
+.cohort-countdown-block:nth-child(3) {
+  background: #fff;
+}
+
+.cohort-countdown-block:nth-child(4) {
+  background: var(--lime-light);
+}
+
+.cohort-countdown-block strong {
+  color: var(--navy);
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: clamp(44px, 6vw, 68px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    2px 2px 0 rgba(182, 242, 56, .9),
+    0 5px 10px rgba(7, 21, 47, .2);
+  animation: countdown-pop 1s cubic-bezier(.2, .9, .2, 1) infinite;
+  transform-origin: center;
+}
+
+.cohort-countdown-block:nth-child(1) strong {
+  animation-name: countdown-days;
+  animation-duration: 5s;
+}
+
+.cohort-countdown-block:nth-child(2) strong {
+  animation-name: countdown-zoom;
+  animation-duration: 4s;
+}
+
+.cohort-countdown-block:nth-child(3) strong {
+  animation-name: countdown-pop;
+  animation-duration: 3s;
+}
+
+.cohort-countdown-block:nth-child(4) strong {
+  animation-name: countdown-shake;
+  animation-duration: 1.2s;
+}
+
+.cohort-countdown-block span {
+  margin-top: 10px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+@keyframes countdown-pop {
+  0%, 100% { transform: scale(1) rotate(0); }
+  18% { transform: scale(1.06) rotate(-1deg); }
+  34% { transform: scale(.99) rotate(.5deg); }
+}
+
+@keyframes countdown-days {
+  0%, 92%, 100% { transform: scale(1) rotate(0); }
+  94% { transform: scale(1.08) rotate(-1.5deg); }
+  96% { transform: scale(.98) rotate(1.5deg); }
+  98% { transform: scale(1.03) rotate(-.5deg); }
+}
+
+@keyframes countdown-zoom {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.07); }
+  38% { transform: scale(.99); }
+  52% { transform: scale(1.02); }
+}
+
+@keyframes countdown-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-1px, 0) rotate(-.8deg); }
+  20% { transform: translate(1px, 0) rotate(.8deg); }
+  30% { transform: translate(-1px, 0) rotate(-.5deg); }
+  40% { transform: translate(1px, 0) rotate(.5deg); }
+  50% { transform: translate(0, 0) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cohort-countdown-block strong {
+    animation: none;
+  }
+}
+
 .quick-form {
   position: relative;
   z-index: 1;
   width: min(760px, 100%);
   min-height: 306px;
-  margin-top: 86px;
+  margin-top: 44px;
   padding: 28px 20px 24px;
   border: 1px solid #536071;
   border-radius: 13px;
@@ -2828,8 +3012,68 @@ p {
 
   .quick-form {
     min-height: 275px;
-    margin-top: 55px;
+    margin-top: 36px;
     padding: 24px 16px 20px;
+  }
+
+  .cohort-countdown {
+    margin-top: 28px;
+    padding: 16px 8px 12px;
+    border-width: 3px;
+    border-radius: 14px 6px 14px 6px;
+    box-shadow:
+      6px 6px 0 var(--lime),
+      9px 9px 0 rgba(7, 21, 47, .12);
+  }
+
+  .cohort-countdown-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0 5px 13px;
+  }
+
+  .cohort-countdown-logo {
+    width: 128px;
+  }
+
+  .cohort-countdown-details {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .cohort-countdown-heading > span {
+    font-size: 14px;
+  }
+
+  .cohort-countdown-heading > strong {
+    font-size: 13px;
+  }
+
+  .cohort-countdown-grid {
+    gap: 5px;
+  }
+
+  .cohort-countdown-block {
+    min-height: 86px;
+    border-width: 2px;
+    box-shadow:
+      0 4px 0 rgba(182, 242, 56, .78),
+      0 6px 10px rgba(7, 21, 47, .18);
+  }
+
+  .cohort-countdown-block strong {
+    font-size: clamp(29px, 10vw, 42px);
+    text-shadow:
+      2px 2px 0 rgba(182, 242, 56, .9),
+      0 4px 8px rgba(7, 21, 47, .18);
+  }
+
+  .cohort-countdown-block span {
+    font-size: 8px;
+    letter-spacing: .1em;
   }
 
   .quick-form h2 {

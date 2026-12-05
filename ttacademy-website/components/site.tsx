@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { benefits, courses, values } from '../lib/content';
 import { courseIcons } from '../../lib/course-icons';
@@ -23,6 +24,12 @@ export default function Site({ page }: { page: SitePage }) {
   const communityVideoAttemptedRef = useRef(false);
   const communityVideoPausedByUserRef = useRef(false);
   const [communityVideoMessage, setCommunityVideoMessage] = useState('');
+  const [countdown, setCountdown] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
   const [openCourse, setOpenCourse] = useState('AI Automation');
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const [enrollError, setEnrollError] = useState('');
@@ -34,6 +41,26 @@ export default function Site({ page }: { page: SitePage }) {
   const [applicationCourse, setApplicationCourse] = useState('');
   const [applicationEmail, setApplicationEmail] = useState('');
   const featuredCourses = [courses[4], courses[5], courses[6]];
+
+  useEffect(() => {
+    const targetDate = new Date('2027-01-17T00:00:00');
+
+    const updateCountdown = () => {
+      const remaining = Math.max(0, targetDate.getTime() - Date.now());
+      const totalSeconds = Math.floor(remaining / 1000);
+
+      setCountdown({
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60,
+      });
+    };
+
+    updateCountdown();
+    const interval = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const submitEnrollment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -224,6 +251,35 @@ export default function Site({ page }: { page: SitePage }) {
                 For the next generation of African tech talent. Learn practical skills, build real
                 projects, and grow with a community that helps you move forward.
               </p>
+            </div>
+            <div className="cohort-countdown" aria-label="Countdown to January 17, 2027">
+              <div className="cohort-countdown-heading">
+                <Image
+                  className="cohort-countdown-logo"
+                  src="/academy-logo.webp"
+                  alt="Tech Trailblazer Academy"
+                  width={830}
+                  height={223}
+                  unoptimized
+                />
+                <div className="cohort-countdown-details">
+                  <span>Next cohort begins</span>
+                  <strong>January 17, 2027</strong>
+                </div>
+              </div>
+              <div className="cohort-countdown-grid" role="timer" aria-live="off">
+                {[
+                  ['Days', countdown.days],
+                  ['Hours', countdown.hours],
+                  ['Minutes', countdown.minutes],
+                  ['Seconds', countdown.seconds],
+                ].map(([label, value]) => (
+                  <div className="cohort-countdown-block" key={String(label)}>
+                    <strong>{String(value).padStart(2, '0')}</strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
             <form className="quick-form" onSubmit={(event) => void proceedToApplication(event)}>
               <h2>Start your next chapter.</h2>
