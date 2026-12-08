@@ -1,3 +1,5 @@
+import CohortCountdown from './cohort-countdown'
+
 const Home = () => (
     <section id="home" aria-labelledby="hero-title" className="scroll-mt-16 relative isolate overflow-hidden bg-[#10251b] text-white md:scroll-mt-20">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#a7f3d0_0.65px,transparent_0.65px)] [background-size:24px_24px]" />
@@ -53,6 +55,8 @@ const Home = () => (
                         Already paid? Submit here
                     </a>
                 </div>
+
+                <CohortCountdown />
             </div>
 
             <div aria-hidden="true" className="hero-globe pointer-events-none absolute right-[-42%] top-[46%] z-0 w-[min(120vw,520px)] -translate-y-1/2 opacity-45 sm:right-[-24%] sm:w-[min(92vw,600px)] lg:right-[2%] lg:top-1/2 lg:w-[min(58vw,700px)] lg:opacity-55">

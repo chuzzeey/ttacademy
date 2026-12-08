@@ -264,7 +264,7 @@ export default function Site({ page }: { page: SitePage }) {
                 />
                 <div className="cohort-countdown-details">
                   <span>Next cohort begins</span>
-                  <strong>January 17, 2027</strong>
+                  <strong>January 20, 2027</strong>
                 </div>
               </div>
               <div className="cohort-countdown-grid" role="timer" aria-live="off">
