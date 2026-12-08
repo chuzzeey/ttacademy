@@ -6,6 +6,7 @@ import { benefits, courses, values } from '../lib/content';
 import { courseIcons } from '../../lib/course-icons';
 import { academySocialLinks } from '../../lib/social-links';
 import ApplicationModal from './application-modal';
+import { trackMetaLead } from '@/components/meta-pixel';
 
 type SitePage = 'home' | 'courses' | 'about' | 'contact';
 
@@ -122,6 +123,7 @@ export default function Site({ page }: { page: SitePage }) {
           'Your application was received, but we could not retrieve your student ID. Please contact support.',
         );
       }
+      trackMetaLead(result.data.student_code);
       setEnrollStudentCode(result.data.student_code);
     } catch (submitError) {
       console.error('Unable to submit Academy enrollment:', submitError);

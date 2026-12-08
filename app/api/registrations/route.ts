@@ -111,6 +111,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      return NextResponse.json(
+        { error: "The administrator account cannot be registered as a student" },
+        { status: 403 },
+      );
+    }
+
     const now = new Date();
 
     const day = String(now.getDate()).padStart(2, "0");
@@ -244,6 +251,92 @@ export async function POST(request: NextRequest) {
 }
 
 
+export async function DELETE(request: NextRequest) {
+  try {
+    const authorizationError = await authorizeAdmin();
+    if (authorizationError) return authorizationError;
+
+    const body = await request.json();
+    const studentId = typeof body.studentId === "string" ? body.studentId.trim() : "";
+
+    if (!studentId) {
+      return NextResponse.json({ error: "Missing studentId" }, { status: 400 });
+    }
+
+    const supabase = await createAdminClient();
+    const { data: student, error: studentError } = await supabase
+      .from("students")
+      .select("id,email")
+      .eq("id", studentId)
+      .maybeSingle();
+
+    if (studentError) {
+      console.error("Student deletion lookup failed:", studentError);
+      return NextResponse.json({ error: "Unable to find the student" }, { status: 500 });
+    }
+    if (!student) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+    if (student.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      return NextResponse.json({ error: "The administrator account cannot be deleted" }, { status: 403 });
+    }
+
+    if (typeof student.email === "string" && student.email.trim()) {
+      const email = student.email.trim().toLowerCase();
+      let page = 1;
+
+      while (true) {
+        const { data: authPage, error: listError } = await supabase.auth.admin.listUsers({
+          page,
+          perPage: 100,
+        });
+
+        if (listError) {
+          console.error("Failed to list Supabase auth users during student deletion:", listError);
+          return NextResponse.json({ error: "Unable to remove the student's login" }, { status: 500 });
+        }
+
+        const matchingUsers = authPage.users.filter(
+          (authUser) => authUser.email?.toLowerCase() === email,
+        );
+
+        for (const authUser of matchingUsers) {
+          const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(authUser.id);
+          if (deleteAuthError) {
+            console.error("Failed to delete Supabase auth user:", {
+              userId: authUser.id,
+              error: deleteAuthError,
+            });
+            return NextResponse.json({ error: "Unable to remove the student's login" }, { status: 500 });
+          }
+        }
+
+        if (authPage.users.length < 100) break;
+        page += 1;
+      }
+    }
+
+    const { error: deleteError } = await supabase
+      .from("students")
+      .delete()
+      .eq("id", studentId);
+
+    if (deleteError) {
+      console.error("Student database deletion failed:", deleteError);
+      return NextResponse.json({ error: "Unable to delete the student record" }, { status: 500 });
+    }
+
+    return NextResponse.json(
+      { message: "Student and login deleted successfully" },
+      { status: 200 },
+    );
+  } catch (err) {
+    console.error("Student deletion error:", err);
+    return NextResponse.json({ error: "Unable to delete the student" }, { status: 500 });
+  }
+}
+
+
 export async function PATCH(request: NextRequest) {
   try {
     const authorizationError = await authorizeAdmin();
@@ -305,6 +398,23 @@ export async function PATCH(request: NextRequest) {
     }
 
     const supabase = await createAdminClient()
+    const { data: student, error: studentError } = await supabase
+      .from("students")
+      .select("email")
+      .eq("id", studentId.trim())
+      .maybeSingle()
+
+    if (studentError) {
+      console.error("Student update lookup failed:", studentError)
+      return NextResponse.json({ error: "Unable to verify student record" }, { status: 500 })
+    }
+    if (!student) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 })
+    }
+    if (student.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      return NextResponse.json({ error: "The administrator account cannot be edited as a student" }, { status: 403 })
+    }
+
     const { data: updatedStudent, error: updateError } = await supabase
       .from('students')
       .update(updateData)
@@ -356,6 +466,7 @@ export async function GET() {
     const { data: students, error: fetchError } = await supabase
       .from('students')
       .select(studentDirectoryColumns)
+      .not("email", "ilike", ADMIN_EMAIL)
       .order('created_at', { ascending: false })
 
     if (fetchError) {

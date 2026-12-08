@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Check, Copy, LoaderCircle, X } from 'lucide-react';
 import { courses } from '../lib/content';
+import { trackMetaLead } from '@/components/meta-pixel';
 
 const countries = [
   { code: 'NG', name: 'Nigeria', dial: '+234' },
@@ -148,6 +149,7 @@ export default function ApplicationModal({
       if (typeof code !== 'string' || !code.trim()) {
         throw new Error('Your application was received, but we could not retrieve your student ID. Please contact support.');
       }
+      trackMetaLead(code);
       setStudentCode(code);
     } catch (submitError) {
       setError(

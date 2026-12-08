@@ -5,9 +5,10 @@ import { PageHeader } from "../components/dashboard/page-header"
 import { Card, CardContent, CardHeader } from "../components/ui/card"
 import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
-import { Search, Eye, ChevronLeft, ChevronRight, User, X, Mail, BookOpen, Clock, Phone, MapPin, Copy, Check, Shield, ShieldOff, SlidersHorizontal, ChevronDown } from "lucide-react"
+import { Search, Eye, ChevronLeft, ChevronRight, User, X, Mail, BookOpen, Clock, Phone, MapPin, Copy, Check, Shield, ShieldOff, SlidersHorizontal, ChevronDown, Trash2 } from "lucide-react"
 import { formatLocation } from "@/lib/state-utils"
 import { formatRegistrationDate } from "@/lib/format-registration-date"
+import { ADMIN_EMAIL } from "@/lib/supabase/admin-access"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select"
 import {
   DropdownMenu,
@@ -63,6 +64,8 @@ export default function StudentsPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [restrictConfirmStudent, setRestrictConfirmStudent] = useState<Student | null>(null)
   const [restrictingId, setRestrictingId] = useState<string | null>(null)
+  const [deleteConfirmStudent, setDeleteConfirmStudent] = useState<Student | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [updatingPaymentMap, setUpdatingPaymentMap] = useState<Record<string, boolean>>({})
   const itemsPerPage = 10
@@ -89,7 +92,9 @@ export default function StudentsPage() {
         if (!Array.isArray(json.data)) {
           throw new Error("The registrations response did not contain a student list")
         }
-        setStudents(json.data)
+        setStudents(json.data.filter(
+          (student) => student.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase(),
+        ))
       } catch (err) {
         console.error("Failed to fetch students:", err)
         setLoadError(err instanceof Error ? err.message : "Unable to load students.")
@@ -243,6 +248,30 @@ export default function StudentsPage() {
       alert("Failed to update restriction. Please try again.")
     } finally {
       setRestrictingId(null)
+    }
+  }
+
+  const handleDeleteStudent = async (student: Student) => {
+    setDeletingId(student.id)
+    try {
+      const res = await fetch("/api/registrations", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: student.id }),
+      })
+      const result = await res.json()
+      if (!res.ok) throw new Error(result.error || "Failed to delete student")
+
+      setStudents((prev) => prev.filter((item) => item.id !== student.id))
+      setDeleteConfirmStudent(null)
+      if (selectedStudent?.id === student.id) {
+        closePanel()
+      }
+    } catch (err) {
+      console.error("Failed to delete student:", err)
+      alert(err instanceof Error ? err.message : "Failed to delete student. Please try again.")
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -536,14 +565,31 @@ export default function StudentsPage() {
                               )}
                             </div>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-full shrink-0 hover:bg-muted/80"
-                            onClick={(e) => { e.stopPropagation(); openPanel(student) }}
-                          >
-                            <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
-                          </Button>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-full hover:bg-muted/80"
+                              onClick={(e) => { e.stopPropagation(); openPanel(student) }}
+                              aria-label={`View ${student.name}`}
+                            >
+                              <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-full text-red-500 hover:bg-red-50 hover:text-red-600"
+                              onClick={(e) => { e.stopPropagation(); setDeleteConfirmStudent(student) }}
+                              aria-label={`Delete ${student.name}`}
+                              disabled={deletingId === student.id}
+                            >
+                              {deletingId === student.id ? (
+                                <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                              ) : (
+                                <Trash2 className="w-4 h-4" />
+                              )}
+                            </Button>
+                          </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-2 text-[11px] text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
@@ -593,6 +639,25 @@ export default function StudentsPage() {
               </div>
             </>
           )}
+          <div className="mt-5 border-t border-border pt-5">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Administrator
+            </p>
+            <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5 sm:p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+                <Shield className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-foreground">ADMIN ACCOUNT</p>
+                  <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Admin
+                  </span>
+                </div>
+                <p className="truncate text-[11px] text-muted-foreground">{ADMIN_EMAIL}</p>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -764,6 +829,18 @@ export default function StudentsPage() {
               </Button>
               <Button
                 variant="outline"
+                className="w-full text-xs rounded-xl h-10 text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                onClick={() => setDeleteConfirmStudent(selectedStudent)}
+                disabled={deletingId === selectedStudent.id}
+              >
+                {deletingId === selectedStudent.id ? (
+                  <><div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin mr-1.5" />Deleting...</>
+                ) : (
+                  <><Trash2 className="w-3.5 h-3.5 mr-1.5" />Delete Student</>
+                )}
+              </Button>
+              <Button
+                variant="outline"
                 className={`w-full text-xs rounded-xl h-10 ${
                   selectedStudent.restricted
                     ? "text-green-500 border-green-200 hover:bg-green-50 hover:text-green-600"
@@ -784,6 +861,53 @@ export default function StudentsPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {deleteConfirmStudent && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/50 modal-overlay"
+            onClick={() => !deletingId && setDeleteConfirmStudent(null)}
+          />
+          <div className="relative bg-background rounded-xl border border-border shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-red-100">
+                <Trash2 className="w-4 h-4 text-red-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold">Delete Student</h3>
+                <p className="text-[11px] text-muted-foreground">This permanently removes their data</p>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Delete <strong className="text-foreground">{deleteConfirmStudent.name}</strong> and remove their Supabase login?
+              This cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteConfirmStudent(null)}
+                disabled={!!deletingId}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => handleDeleteStudent(deleteConfirmStudent)}
+                disabled={!!deletingId}
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                {deletingId === deleteConfirmStudent.id ? (
+                  <><div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-1.5" />Deleting...</>
+                ) : (
+                  "Yes, Delete"
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Restrict Confirmation Dialog */}
       {restrictConfirmStudent && (

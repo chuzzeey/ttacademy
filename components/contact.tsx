@@ -7,6 +7,7 @@ import { socialLinks } from '@/lib/social-links'
 import PaymentProofSubmission from './payment-proof-submission'
 import WhatsAppButton from './whatsapp'
 import MainSiteBrand from './main-site-brand'
+import { trackMetaLead } from '@/components/meta-pixel'
 
 const instagramLink = socialLinks.find(({ id }) => id === "instagram")
 
@@ -409,6 +410,7 @@ export default function Contact() {
       })
       const r = await res.json()
       if (res.ok) {
+        trackMetaLead(r.data.student_code)
         setApplicationStudentCode(r.data.student_code)
         setApplicationSaved(true)
         setSubmitted(true)

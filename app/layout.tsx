@@ -1,10 +1,12 @@
 import { Noto_Sans } from "next/font/google";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/smooth-scroll";
 import { QueryProvider } from "@/lib/query-provider";
 import { BRAND_LOGO_URL } from "@/lib/brand";
 import { socialLinks } from "@/lib/social-links";
+import { MetaPixel } from "@/components/meta-pixel";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -103,32 +105,6 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="facebook-domain-verification" content="duxa7kyhhskwb27009uj5ns45kvc9o" />
-        {/* Meta Pixel Code */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '1536313241419460');
-              fbq('track', 'PageView');
-            `,
-          }}
-        />
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: 'none' }}
-            src="https://www.facebook.com/tr?id=1536313241419460&ev=PageView&noscript=1"
-          />
-        </noscript>
-        {/* End Meta Pixel Code */}
         {/* TikTok Pixel Code */}
         <script
           dangerouslySetInnerHTML={{
@@ -154,6 +130,9 @@ export default function RootLayout({
       <body className={notoSans.variable}>
         <QueryProvider>
           <SmoothScrollProvider>
+            <Suspense fallback={null}>
+              <MetaPixel />
+            </Suspense>
             {children}
           </SmoothScrollProvider>
         </QueryProvider>
