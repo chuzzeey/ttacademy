@@ -1433,6 +1433,24 @@ svg .hero-orbit-sphere {
   font-variant-numeric: tabular-nums;
 }
 
+.landing-course-card__prices,
+.course-details__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.35rem 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-course-card__prices del,
+.course-details__prices del {
+  color: #788279;
+  font-size: 0.8rem;
+  text-decoration-color: #9aa39a;
+  text-decoration-thickness: 1px;
+}
+
 .landing-course-card__schedule {
   display: grid;
   gap: 0.75rem;

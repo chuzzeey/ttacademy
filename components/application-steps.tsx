@@ -6,7 +6,7 @@ import type { Course } from '@/ttacademy-website/lib/content'
 import { courses } from '@/ttacademy-website/lib/content'
 import LandingCourseCard from './landing-course-card'
 import LandingCourseDetails from './landing-course-details'
-import { CURRENT_TUITION_NGN } from '@/lib/registration-pricing'
+import { CURRENT_TUITION_NGN, REGULAR_TUITION_NGN_BY_COURSE } from '@/lib/registration-pricing'
 import { RegistrationCountryGate, useRegistrationCountry } from './registration-country-provider'
 
 function ApplicationSteps() {
@@ -18,6 +18,9 @@ function ApplicationSteps() {
   const detailsTriggerRef = useRef<HTMLButtonElement | null>(null)
   const applicationTriggerRef = useRef<HTMLButtonElement | null>(null)
   const tuitionPrice = formatPrice(CURRENT_TUITION_NGN) ?? ''
+  const detailsRegularTuitionPrice = detailsCourse
+    ? formatPrice(REGULAR_TUITION_NGN_BY_COURSE[detailsCourse.slug]) ?? ''
+    : ''
 
   useEffect(() => {
     if (detailsCourse || !restoreDetailsFocus) return
@@ -104,6 +107,7 @@ function ApplicationSteps() {
                   key={course.slug}
                   course={course}
                   tuitionPrice={tuitionPrice}
+                  regularTuitionPrice={formatPrice(REGULAR_TUITION_NGN_BY_COURSE[course.slug]) ?? ''}
                   onViewCurriculum={openDetails}
                   onApply={(selected, trigger) => beginApplication(selected, trigger)}
                 />
@@ -116,6 +120,7 @@ function ApplicationSteps() {
       <LandingCourseDetails
         course={detailsCourse}
         tuitionPrice={tuitionPrice}
+        regularTuitionPrice={detailsRegularTuitionPrice}
         onClose={closeDetails}
         onApply={(course) => beginApplication(course, detailsTriggerRef.current)}
       />

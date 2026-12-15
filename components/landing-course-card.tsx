@@ -7,11 +7,13 @@ import { landingCourseImages } from '@/lib/landing-course-images'
 export default function LandingCourseCard({
   course,
   tuitionPrice,
+  regularTuitionPrice,
   onViewCurriculum,
   onApply,
 }: {
   course: Course
   tuitionPrice: string
+  regularTuitionPrice: string
   onViewCurriculum: (course: Course, trigger: HTMLButtonElement) => void
   onApply: (course: Course, trigger: HTMLButtonElement) => void
 }) {
@@ -50,7 +52,10 @@ export default function LandingCourseCard({
 
           <div className="landing-course-card__tuition">
             <span>Current tuition</span>
-            <strong>{tuitionPrice}</strong>
+            <div className="landing-course-card__prices">
+              <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+              <strong>{tuitionPrice}</strong>
+            </div>
           </div>
 
           <dl className="landing-course-card__schedule">

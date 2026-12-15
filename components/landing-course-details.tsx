@@ -12,11 +12,13 @@ type DetailsTab = (typeof tabs)[number]
 export default function LandingCourseDetails({
   course,
   tuitionPrice,
+  regularTuitionPrice,
   onClose,
   onApply,
 }: {
   course: Course | null
   tuitionPrice: string
+  regularTuitionPrice: string
   onClose: () => void
   onApply: (course: Course) => void
 }) {
@@ -126,7 +128,10 @@ export default function LandingCourseDetails({
             <p>{course.description}</p>
             <div className="course-details__tuition">
               <span>Current tuition</span>
-              <strong>{tuitionPrice}</strong>
+              <div className="course-details__prices">
+                <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+                <strong>{tuitionPrice}</strong>
+              </div>
             </div>
           </div>
           <button

@@ -9,3 +9,18 @@ export type RegistrationCountryCode = RegistrationCountry['code']
 export type ForeignCurrency = Extract<RegistrationCountry['currency'], 'ZAR' | 'GHS'>
 
 export const CURRENT_TUITION_NGN = 50_000
+
+export const REGULAR_TUITION_NGN_BY_COURSE: Record<string, number> = {
+  'ai-automation': 350_000,
+  cybersecurity: 400_000,
+  'ethical-hacking': 400_000,
+  'ai-agent-development': 400_000,
+  'web-development': 350_000,
+  'backend-development': 350_000,
+  'frontend-development': 300_000,
+  'data-analysis': 350_000,
+  'graphic-design-branding': 300_000,
+  'uiux-design': 300_000,
+  'cloud-computing': 400_000,
+  'ai-video-creation': 250_000,
+}
