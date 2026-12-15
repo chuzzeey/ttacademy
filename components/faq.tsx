@@ -5,28 +5,32 @@ import { ChevronDown } from 'lucide-react'
 
 const faqs = [
     {
-        question: 'Are your courses self paced or live?',
-        answer: 'Live',
+        question: 'Are the courses live or self-paced?',
+        answer: 'Courses are delivered through live virtual classes with an instructor.',
     },
     {
-        question: 'Can I access the courses on my mobile device?',
-        answer: 'Yes',
+        question: 'How often are classes held?',
+        answer: 'Classes run three to four days per week. Open a course card to see its specific schedule.',
     },
     {
-        question: 'Do you provide certification upon course completion?',
-        answer: 'Yes',
+        question: 'How long is each class?',
+        answer: 'Sessions are no longer than 90 minutes. Some courses specify shorter sessions.',
     },
     {
-        question: 'Are there refund requests?',
-        answer: 'No',
+        question: 'How are students assessed?',
+        answer: 'Weekend assessments are part of the learning experience. Course-specific assessment details appear where they are documented.',
     },
     {
-        question: 'What types of courses do you offer?',
-        answer: 'A real time job opportunity tech skills',
+        question: 'Can I review a curriculum before applying?',
+        answer: 'Yes. Choose View Curriculum on a course card to see its supplied modules and topics. If a curriculum has not been supplied, the course details say “Curriculum coming soon.”',
     },
     {
-        question: 'Can I pay by installment?',
-        answer: 'No',
+        question: 'Do students receive a certificate?',
+        answer: 'Students who successfully complete a course receive a certificate of completion.',
+    },
+    {
+        question: 'How do I submit payment proof?',
+        answer: 'Use the payment proof form to choose your course, verify your student ID and upload an image of your receipt.',
     },
 ]
 
@@ -34,7 +38,7 @@ const FAQ = () => {
     const [openIndex, setOpenIndex] = useState<number | null>(null)
 
     return (
-        <section id="faq-section" aria-labelledby="faq-title" className="scroll-mt-16 bg-white px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-20 lg:px-10">
+        <section id="faq-section" aria-labelledby="faq-title" className="landing-faq scroll-mt-20">
             <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
                 <div className="max-w-md">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-emerald-800">Support</p>

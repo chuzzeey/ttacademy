@@ -8,18 +8,9 @@ import PaymentProofSubmission from './payment-proof-submission'
 import WhatsAppButton from './whatsapp'
 import MainSiteBrand from './main-site-brand'
 import { trackMetaLead } from '@/components/meta-pixel'
+import { RegistrationCountryGate, useRegistrationCountry } from './registration-country-provider'
 
 const instagramLink = socialLinks.find(({ id }) => id === "instagram")
-
-const AFRICAN_COUNTRIES = [
-  { code: "NG", name: "Nigeria", dial: "+234" },
-  { code: "ZA", name: "South Africa", dial: "+27" },
-  { code: "EG", name: "Egypt", dial: "+20" },
-  { code: "KE", name: "Kenya", dial: "+254" },
-  { code: "MA", name: "Morocco", dial: "+212" },
-  { code: "ET", name: "Ethiopia", dial: "+251" },
-  { code: "DZ", name: "Algeria", dial: "+213" },
-]
 
 // Fallback states for countries in case API fails
 const FALLBACK_STATES: Record<string, { code: string; name: string }[]> = {
@@ -42,6 +33,14 @@ const FALLBACK_STATES: Record<string, { code: string; name: string }[]> = {
     { code: "EC", name: "Eastern Cape" }, { code: "FS", name: "Free State" }, { code: "GP", name: "Gauteng" },
     { code: "KZN", name: "KwaZulu-Natal" }, { code: "LP", name: "Limpopo" }, { code: "MP", name: "Mpumalanga" },
     { code: "NC", name: "Northern Cape" }, { code: "NW", name: "North West" }, { code: "WC", name: "Western Cape" }
+  ],
+  GH: [
+    { code: "AH", name: "Ahafo" }, { code: "AS", name: "Ashanti" }, { code: "BO", name: "Bono" },
+    { code: "BE", name: "Bono East" }, { code: "CP", name: "Central" }, { code: "EP", name: "Eastern" },
+    { code: "AA", name: "Greater Accra" }, { code: "NE", name: "North East" }, { code: "NP", name: "Northern" },
+    { code: "OT", name: "Oti" }, { code: "SV", name: "Savannah" }, { code: "UE", name: "Upper East" },
+    { code: "UW", name: "Upper West" }, { code: "TV", name: "Volta" }, { code: "WP", name: "Western" },
+    { code: "WN", name: "Western North" }
   ],
   EG: [
     { code: "ALX", name: "Alexandria" }, { code: "ASN", name: "Aswan" }, { code: "AST", name: "Asyut" },
@@ -108,6 +107,13 @@ const FALLBACK_STATES: Record<string, { code: string; name: string }[]> = {
 export function HeaderNav() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const links = [
+    { label: 'Courses', href: '#application-process' },
+    { label: 'Learning', href: '#learning-experience' },
+    { label: 'Approach', href: '#benefits-section' },
+    { label: 'FAQ', href: '#faq-section' },
+    { label: 'Payment', href: '#payment-proof' },
+  ]
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -118,72 +124,45 @@ export function HeaderNav() {
   return (
     <nav
       aria-label="Main navigation"
-      className={`sticky top-0 z-50 border-b border-white/10 transition-colors duration-200 ${
-        scrolled ? 'bg-[#10251b]/95 shadow-sm' : 'bg-[#10251b]'
-      }`}
+      className={`landing-nav${scrolled ? ' is-scrolled' : ''}`}
     >
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-20 lg:px-10">
+      <div className="landing-container landing-nav__inner">
         <MainSiteBrand priority />
-
-        <div className="flex items-center gap-4 sm:gap-6">
-          <div className="hidden items-center gap-4 lg:flex">
-            <a href="#home" className="text-sm font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Home</a>
-            <a href="#application-process" className="text-sm font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Courses</a>
-            <a href="#benefits-section" className="text-sm font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Benefits</a>
-            <a href="#faq-section" className="text-sm font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">FAQ</a>
-            <a href="#join-section" className="text-sm font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Community</a>
-            <a href="#payment-proof" className="text-xs font-medium text-emerald-50/75 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">Submit payment proof</a>
-          </div>
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="inline-flex h-10 w-10 items-center justify-center text-emerald-50 transition hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:hidden"
-          >
-            {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-      <div
-        id="mobile-navigation"
-        hidden={!mobileMenuOpen}
-        className="absolute inset-x-0 top-full border-t border-white/10 bg-[#10251b] px-5 py-3 shadow-lg lg:hidden"
-      >
-        <nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col">
-          {[
-            { label: 'Home', href: '#home' },
-            { label: 'Courses', href: '#application-process' },
-            { label: 'Benefits', href: '#benefits-section' },
-            { label: 'FAQ', href: '#faq-section' },
-            { label: 'Community', href: '#join-section' },
-            { label: 'Submit payment proof', href: '#payment-proof' },
-          ].map(({ label, href }) => (
-            <a
-              key={href}
-              href={href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="border-b border-white/10 py-3 text-sm font-medium text-emerald-50/85 transition last:border-0 hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-            >
-              {label}
-            </a>
+        <div className="landing-nav__links">
+          {links.map(({ label, href }) => (
+            <a key={href} href={href}>{label}</a>
           ))}
-        </nav>
+          <a href="#contact" className="landing-nav__apply">Apply</a>
+        </div>
+        <button
+          type="button"
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className="landing-nav__toggle"
+        >
+          {mobileMenuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+        </button>
+      </div>
+      <div id="mobile-navigation" hidden={!mobileMenuOpen} className="landing-nav__mobile">
+        {links.map(({ label, href }) => (
+          <a key={href} href={href} onClick={() => setMobileMenuOpen(false)}>{label}</a>
+        ))}
+        <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="landing-nav__mobile-apply">Apply now</a>
       </div>
     </nav>
   )
 }
 
 export default function Contact() {
+  const { country: registrationCountry } = useRegistrationCountry()
   const [form, setForm] = useState({
-    name: "", dateOfBirth: "", email: "", mobile: "", dialCode: "+234", sex: "", country: "", state: "",
+    name: "", dateOfBirth: "", email: "", mobile: "", sex: "", state: "",
     course: "", employment: "", laptop: "", reason: "",
   })
 
-  const [countries] = useState<{ code: string; name: string; dial: string }[]>(AFRICAN_COUNTRIES)
   const [states, setStates] = useState<{ code: string; name: string }[]>([])
-  const [loadingCountries] = useState(false)
   const [loadingStates, setLoadingStates] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -279,13 +258,18 @@ export default function Contact() {
 
   useEffect(() => {
     const fetchStates = async () => {
-      if (!form.country || form.country === "OTHER") { setStates([]); return }
+      setForm(prev => prev.state ? { ...prev, state: "" } : prev)
+      if (!registrationCountry) {
+        setStates([])
+        setLoadingStates(false)
+        return
+      }
       setLoadingStates(true)
       
       // Try fallback states first (instant, no API call needed)
-      const fallbackStates = FALLBACK_STATES[form.country]
+      const fallbackStates = FALLBACK_STATES[registrationCountry.code]
       if (fallbackStates) {
-        setStates(fallbackStates.sort((a, b) => a.name.localeCompare(b.name)))
+        setStates([...fallbackStates].sort((a, b) => a.name.localeCompare(b.name)))
         setLoadingStates(false)
         return
       }
@@ -296,7 +280,7 @@ export default function Contact() {
         if (!res.ok) throw new Error("Failed")
         const data = await res.json()
         if (data?.data && Array.isArray(data.data)) {
-          const cd = data.data.find((i: any) => i.iso2 === form.country || i.iso3 === form.country)
+          const cd = data.data.find((i: any) => i.iso2 === registrationCountry.code || i.iso3 === registrationCountry.code)
           if (cd?.states && Array.isArray(cd.states)) {
             setStates(cd.states.map((s: any) => ({ code: s.name, name: s.name })).sort((a: any, b: any) => a.name.localeCompare(b.name)))
           } else { setStates([]) }
@@ -308,7 +292,7 @@ export default function Contact() {
       }
     }
     fetchStates()
-  }, [form.country])
+  }, [registrationCountry])
 
   const updateForm = (field: string, value: string) => {
     setForm(prev => ({ ...prev, [field]: value }))
@@ -351,8 +335,8 @@ export default function Contact() {
     }
 
     if (!form.sex) e.sex = "Please select your sex"
-    if (!form.country) e.country = "Please select your country"
-    if (!form.state && form.country && form.country !== "OTHER" && states.length > 0) e.state = "Please select your state/province"
+    if (!registrationCountry) e.country = "Please select your registration country above the countdown"
+    if (!form.state && registrationCountry && states.length > 0) e.state = "Please select your state/province"
     if (!form.course) e.course = "Please select a course"
     if (!form.employment) e.employment = "Please select employment status"
     if (!form.laptop) e.laptop = "Please select an option"
@@ -366,7 +350,7 @@ export default function Contact() {
         email: "application-email",
         mobile: "application-phone",
         sex: "application-sex",
-        country: "application-country",
+        country: "registration-country-select",
         state: "application-state",
         course: "application-course",
         employment: "application-employment",
@@ -395,10 +379,11 @@ export default function Contact() {
   const handleSubmit = async () => {
     if (submissionInProgressRef.current || applicationSaved) return
     if (!validate()) return
+    if (!registrationCountry) return
     submissionInProgressRef.current = true
     setSubmitting(true)
-    const fullPhone = `${form.dialCode}${form.mobile}`
-    const countryName = countries.find(c => c.code === form.country)?.name || form.country
+    const fullPhone = `${registrationCountry.dialCode}${form.mobile}`
+    const countryName = registrationCountry.name
     try {
       const res = await fetch("/api/registrations", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -433,8 +418,8 @@ export default function Contact() {
   // Email Exists Popup
   if (showEmailExistsPopup) {
     return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl">
+      <div className="landing-duplicate-email fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="landing-duplicate-email__card relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
             <svg className="w-8 h-8 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -457,23 +442,24 @@ export default function Contact() {
 
   return (
     <>
-      <section id="contact" aria-labelledby="registration-title" inert={submitted} className="scroll-mt-16 bg-[#f7f8f7] px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-20 lg:px-10">
-      <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+      <section id="contact" aria-labelledby="registration-title" inert={submitted} className="landing-registration registration-section scroll-mt-20">
+      <RegistrationCountryGate>
+      <div className="landing-container landing-registration__layout">
         <aside className="lg:sticky lg:top-28">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-emerald-800">Registration</p>
+          <p className="landing-eyebrow">Admissions</p>
           <h2 id="registration-title" className="mt-3 max-w-lg text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-4xl">
-            Ready to start your journey?
+            Start with a clear next step.
           </h2>
           <p className="mt-4 max-w-md text-sm leading-7 text-slate-600 sm:text-base">
-            Fill out the form below and we&apos;ll get you enrolled in no time.
+            Tell us which course interests you and what you hope to learn. Our team will follow up using your contact details.
           </p>
           <p className="mt-6 text-xs leading-5 text-slate-500">
             Fields marked with <span className="font-semibold text-emerald-800">*</span> are required.
           </p>
         </aside>
 
-        <div ref={formRef} className="registration-form min-w-0">
-          <div className="space-y-7 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_18px_rgba(15,23,42,0.035)] sm:p-8">
+        <div ref={formRef} className="registration-form landing-registration__form min-w-0">
+          <div className="registration-card landing-registration__card space-y-7 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_18px_rgba(15,23,42,0.035)] sm:p-8">
             {/* Personal Information */}
             <div className="border-b border-slate-200 pb-7">
               <h3 className="mb-4 text-base font-semibold tracking-tight text-slate-950">Personal Information</h3>
@@ -530,15 +516,7 @@ export default function Contact() {
                 <div>
                   <label htmlFor="application-phone" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600">WhatsApp number *</label>
                   <div className="flex flex-row gap-2">
-                    <div className="relative shrink-0" style={{ width: "90px" }}>
-                      <select aria-label="Country calling code" value={form.dialCode} onChange={(e) => updateForm("dialCode", e.target.value)}
-                        className="w-full px-2 py-4 pr-5 rounded-xl bg-white border border-gray-200 text-gray-600 text-xs focus:outline-none focus:border-red-400/50 transition-all duration-200 appearance-none cursor-pointer">
-                        {AFRICAN_COUNTRIES.map(c => (
-                          <option key={c.dial} value={c.dial}>{c.dial}</option>
-                        ))}
-                      </select>
-                      <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                    </div>
+                    <span className="landing-phone-prefix" aria-label="Country calling code">{registrationCountry?.dialCode}</span>
                     <input id="application-phone" type="tel" required aria-invalid={Boolean(errors.mobile)} aria-describedby={errors.mobile ? "err-mobile" : undefined} placeholder="Enter your active WhatsApp number" value={form.mobile} autoComplete="off"
                       onChange={(e) => updateForm("mobile", e.target.value.replace(/[^0-9]/g, "").slice(0, 14))}
                       onFocus={() => setWhatsappFocused(true)} onBlur={() => setWhatsappFocused(false)}
@@ -566,23 +544,6 @@ export default function Contact() {
                   </div>
                   {errors.sex && <p id="err-sex" className="text-red-500 text-xs mt-1">{errors.sex}</p>}
                 </div>
-                <div>
-                  <label htmlFor="application-country" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600">Country *</label>
-                  <div className="relative">
-                    <select id="application-country" required aria-invalid={Boolean(errors.country)} aria-describedby={errors.country ? "err-country" : undefined} value={form.country} onChange={(e) => {
-                      updateForm("country", e.target.value)
-                      updateForm("state", "")
-                      const country = AFRICAN_COUNTRIES.find(c => c.code === e.target.value)
-                      if (country) updateForm("dialCode", country.dial)
-                    }}
-                      className={`w-full px-5 py-4 rounded-xl bg-white border text-gray-600 text-sm focus:outline-none focus:border-red-400/50 transition-all duration-200 appearance-none cursor-pointer ${errors.country ? "border-red-500/50" : "border-gray-200"}`}>
-                      <option value="" disabled>Select country</option>
-                      {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-                    </select>
-                    <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                  </div>
-                  {errors.country && <p id="err-country" className="text-red-500 text-xs mt-1">{errors.country}</p>}
-                </div>
                 {loadingStates && (
                   <div>
                     <label htmlFor="application-state-loading" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600">State/Province</label>
@@ -593,7 +554,7 @@ export default function Contact() {
                   <div>
                     <label htmlFor="application-state" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-600">State/Province</label>
                     <div className="relative">
-                      <select id="application-state" required={form.country !== "OTHER"} aria-invalid={Boolean(errors.state)} aria-describedby={errors.state ? "err-state" : undefined} value={form.state} onChange={(e) => updateForm("state", e.target.value)}
+                      <select id="application-state" required aria-invalid={Boolean(errors.state)} aria-describedby={errors.state ? "err-state" : undefined} value={form.state} onChange={(e) => updateForm("state", e.target.value)}
                         className="w-full px-5 py-4 rounded-xl bg-white border border-gray-200 text-gray-600 text-sm focus:outline-none focus:border-red-400/50 transition-all duration-200 appearance-none cursor-pointer">
                         <option value="" disabled>Select state</option>
                         {states.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}
@@ -602,7 +563,7 @@ export default function Contact() {
                     </div>
                   </div>
                 )}
-                {!loadingStates && form.country && form.country !== "OTHER" && states.length === 0 && <p className="text-gray-400/60 text-xs italic self-end pb-4">This country has no states/provinces.</p>}
+                {!loadingStates && registrationCountry && states.length === 0 && <p className="text-gray-400/60 text-xs italic self-end pb-4">This country has no states/provinces.</p>}
                 {errors.state && <p id="err-state" className="text-red-500 text-xs mt-1">{errors.state}</p>}
               </div>
             </div>
@@ -673,7 +634,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="landing-registration__updates mt-4 flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="min-w-0">
               <p className="text-base font-semibold tracking-tight text-slate-950">Stay updated!</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">Get academy announcements, updates, and news.</p>
@@ -701,6 +662,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
+      </RegistrationCountryGate>
       </section>
       <dialog
         ref={successDialogRef}
@@ -711,9 +673,9 @@ export default function Contact() {
           setSubmitted(false)
           requestAnimationFrame(() => submitButtonRef.current?.focus())
         }}
-        className="application-success-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border-0 bg-transparent p-0 text-left shadow-none"
+        className="application-success-dialog landing-success-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border-0 bg-transparent p-0 text-left shadow-none"
       >
-        <div className="application-success-card rounded-[1.75rem] border border-emerald-100 bg-white px-6 py-8 text-center shadow-[0_28px_90px_rgba(15,23,42,0.22)] sm:px-10 sm:py-10">
+        <div className="application-success-card landing-success-card rounded-[1.75rem] border border-emerald-100 bg-white px-6 py-8 text-center shadow-[0_28px_90px_rgba(15,23,42,0.22)] sm:px-10 sm:py-10">
           <div className="application-success-check mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" className="h-9 w-9">
               <path className="application-success-checkmark" d="m8 16.5 5.2 5.2L24 11" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

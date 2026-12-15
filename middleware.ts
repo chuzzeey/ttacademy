@@ -12,6 +12,27 @@ export async function middleware(request: NextRequest) {
     .trim()
     .replace(/:\d+$/, '')
     .toLowerCase()
+  const countryCode = request.headers.get('x-vercel-ip-country')?.trim().toUpperCase() ?? ''
+  const noConsentRequiredCountries = new Set(
+    (process.env.META_PIXEL_NO_CONSENT_COUNTRIES ?? '')
+      .split(',')
+      .map((country) => country.trim().toUpperCase())
+      .filter((country) => /^[A-Z]{2}$/.test(country)),
+  )
+  const metaPixelMode =
+    /^[A-Z]{2}$/.test(countryCode) && noConsentRequiredCountries.has(countryCode)
+      ? 'automatic'
+      : 'consent'
+  const withMetaPixelMode = (result: NextResponse) => {
+    result.cookies.set('ttacademy_meta_pixel_mode', metaPixelMode, {
+      httpOnly: false,
+      maxAge: 60 * 60 * 24,
+      path: '/',
+      sameSite: 'lax',
+      secure: request.nextUrl.protocol === 'https:',
+    })
+    return result
+  }
   const isAcademyDomain = requestHost === academyDomain || requestHost === `www.${academyDomain}`
   const requestedPath = request.nextUrl.pathname
 
@@ -42,7 +63,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (academyRewriteUrl && !academyClassroomRoute) {
-    return NextResponse.rewrite(academyRewriteUrl)
+    return withMetaPixelMode(NextResponse.rewrite(academyRewriteUrl))
   }
 
   let response = NextResponse.next({ request })
@@ -64,7 +85,7 @@ export async function middleware(request: NextRequest) {
   )
   const withAuthCookies = (result: NextResponse) => {
     response.cookies.getAll().forEach((cookie) => result.cookies.set(cookie))
-    return result
+    return withMetaPixelMode(result)
   }
   const pathname = academyRewriteUrl?.pathname ?? requestedPath
   const { data: { user }, error: authError } = await supabase.auth.getUser()

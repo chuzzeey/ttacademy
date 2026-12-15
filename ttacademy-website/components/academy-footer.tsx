@@ -3,6 +3,7 @@
 import AcademyBrand from './academy-brand';
 import { academySocialLinks } from '@/lib/social-links';
 import { OPEN_ACADEMY_PAYMENT_EVENT } from '@/components/payment-proof-submission';
+import { PrivacySettingsButton } from '@/components/privacy-settings-button';
 
 export default function AcademyFooter() {
   return (
@@ -15,6 +16,7 @@ export default function AcademyFooter() {
           <a href="/academy/courses">Courses</a>
           <a href="/academy/about">About</a>
           <a href="/academy/contact">Contact</a>
+          <PrivacySettingsButton className="footer-privacy-settings" />
           <a
             href="#"
             onClick={(event) => {

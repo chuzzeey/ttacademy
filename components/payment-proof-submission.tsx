@@ -120,20 +120,20 @@ export default function PaymentProofSubmission({ modalOnly = false }: { modalOnl
 
   return (
     <>
-    {!modalOnly && <section id="payment-proof" className="scroll-mt-24 px-5 py-12 sm:px-8 sm:py-16">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-orange-50 p-6 shadow-[0_24px_70px_-45px_rgba(30,64,175,.4)] sm:p-9 lg:p-11">
+    {!modalOnly && <section id="payment-proof" className="landing-payment scroll-mt-20">
+      <div className="landing-container landing-payment__card">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">Already made a payment?</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Send us your payment proof</h2>
+            <p className="landing-eyebrow">Already paid?</p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Submit payment proof</h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-              Choose the course you paid for, verify your student ID, then upload one clear image of your receipt.
+              Choose your course, verify your student ID and upload a clear image of your receipt.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-blue-700 px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(29,78,216,.75)] transition hover:-translate-y-0.5 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 motion-reduce:transform-none"
+            className="landing-button landing-button--solid"
           >
             <Upload aria-hidden="true" className="h-[18px] w-[18px]" />
             Submit payment proof
@@ -142,7 +142,7 @@ export default function PaymentProofSubmission({ modalOnly = false }: { modalOnl
       </div>
     </section>}
     {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07152f]/70 p-3 backdrop-blur-sm sm:p-6" role="presentation" onMouseDown={(event) => {
+        <div className="landing-payment-dialog fixed inset-0 z-[100] flex items-center justify-center bg-[#07152f]/70 p-3 backdrop-blur-sm sm:p-6" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) close()
         }}>
           <section role="dialog" aria-modal="true" aria-labelledby="proof-dialog-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#b6f238]/50 bg-white shadow-[0_30px_100px_-24px_rgba(7,21,47,.65)] sm:max-h-[calc(100dvh-3rem)]">

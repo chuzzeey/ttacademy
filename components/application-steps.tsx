@@ -1,112 +1,165 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { COURSE_CATALOG } from '@/lib/course-catalog'
-import { courseIcons } from '@/lib/course-icons'
-
-const applicationCourses = COURSE_CATALOG
+import type { Course } from '@/ttacademy-website/lib/content'
+import { courses } from '@/ttacademy-website/lib/content'
+import LandingCourseCard from './landing-course-card'
+import LandingCourseDetails from './landing-course-details'
+import { CURRENT_TUITION_NGN } from '@/lib/registration-pricing'
+import { RegistrationCountryGate, useRegistrationCountry } from './registration-country-provider'
 
 function ApplicationSteps() {
-    const [selectedCourse, setSelectedCourse] = useState<{ slug: string; title: string } | null>(null)
+  const { formatPrice } = useRegistrationCountry()
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
+  const [detailsCourse, setDetailsCourse] = useState<Course | null>(null)
+  const [restoreDetailsFocus, setRestoreDetailsFocus] = useState(false)
+  const [restoreApplyFocus, setRestoreApplyFocus] = useState(false)
+  const detailsTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const applicationTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const tuitionPrice = formatPrice(CURRENT_TUITION_NGN) ?? ''
 
-    const confirmCourseApplication = () => {
-        if (!selectedCourse) return
+  useEffect(() => {
+    if (detailsCourse || !restoreDetailsFocus) return
+    window.requestAnimationFrame(() => detailsTriggerRef.current?.focus())
+    setRestoreDetailsFocus(false)
+  }, [detailsCourse, restoreDetailsFocus])
 
-        window.dispatchEvent(new CustomEvent('ttacademy:select-application-course', {
-            detail: { course: selectedCourse.title.toLowerCase() },
-        }))
+  useEffect(() => {
+    if (selectedCourse || !restoreApplyFocus) return
+    window.requestAnimationFrame(() => applicationTriggerRef.current?.focus())
+    setRestoreApplyFocus(false)
+  }, [restoreApplyFocus, selectedCourse])
+
+  useEffect(() => {
+    if (!selectedCourse) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
         setSelectedCourse(null)
-        window.requestAnimationFrame(() => {
-            const courseField = document.getElementById('application-course')
-            courseField?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-            courseField?.focus({ preventScroll: true })
-        })
+        setRestoreApplyFocus(true)
+      }
     }
+    window.addEventListener('keydown', closeOnEscape)
 
-    return (
-        <>
-            <section id="application-process" aria-labelledby="application-process-title" className="scroll-mt-16 bg-white px-5 py-16 sm:px-8 sm:py-20 md:scroll-mt-20 lg:px-10">
-                <div className="mx-auto max-w-7xl">
-                    <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-emerald-800">Application process</p>
-                            <h2 id="application-process-title" className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                                Choose a course and apply
-                            </h2>
-                        </div>
-                        <p className="max-w-sm text-sm leading-6 text-slate-500">
-                            Find the learning path that interests you and start your application.
-                        </p>
-                    </div>
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [selectedCourse])
 
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                        {applicationCourses.map(({ slug, title }) => {
-                            const CourseIcon = courseIcons[title]
+  const openDetails = (course: Course, trigger: HTMLButtonElement) => {
+    detailsTriggerRef.current = trigger
+    setRestoreDetailsFocus(false)
+    setDetailsCourse(course)
+  }
 
-                            return (
-                                <li key={slug} className="flex min-w-0 items-center justify-between gap-4 border border-slate-200/90 bg-white px-4 py-4 transition-colors hover:border-[#83945a] sm:px-5">
-                                    <span className="flex min-w-0 items-center gap-3 text-sm font-medium text-slate-800">
-                                        <CourseIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.8} />
-                                        <span>{title}</span>
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedCourse({ slug, title })}
-                                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#83945a] px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:border-[#82b310] hover:text-[#82b310] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                                    >
-                                        Apply
-                                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                                    </button>
-                                </li>
-                            )
-                        })}
-                    </ul>
-                </div>
-            </section>
+  const closeDetails = () => {
+    setRestoreDetailsFocus(true)
+    setDetailsCourse(null)
+  }
 
-            {selectedCourse && (
-                <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) setSelectedCourse(null)
-                    }}
-                >
-                    <section
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="course-confirmation-title"
-                        className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
-                    >
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">Course application</p>
-                        <h2 id="course-confirmation-title" className="mt-3 text-xl font-semibold tracking-tight text-slate-950">
-                            Apply for {selectedCourse.title}?
-                        </h2>
-                        <p className="mt-2 text-sm leading-6 text-slate-600">
-                            We&apos;ll select this course in the application form and take you there now.
-                        </p>
-                        <div className="mt-6 flex justify-end gap-3">
-                            <button
-                                type="button"
-                                autoFocus
-                                onClick={() => setSelectedCourse(null)}
-                                className="min-h-11 border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                            >
-                                No
-                            </button>
-                            <button
-                                type="button"
-                                onClick={confirmCourseApplication}
-                                className="inline-flex min-h-11 items-center justify-center bg-[#a0c44b] px-4 text-sm font-semibold text-slate-950 transition hover:bg-[#91b13f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                            >
-                                Yes
-                            </button>
-                        </div>
-                    </section>
-                </div>
-            )}
-        </>
-    )
+  const beginApplication = (course: Course, trigger: HTMLButtonElement | null) => {
+    applicationTriggerRef.current = trigger
+    setRestoreApplyFocus(true)
+    setSelectedCourse(course)
+    setDetailsCourse(null)
+  }
+
+  const confirmCourseApplication = () => {
+    if (!selectedCourse) return
+
+    const course = selectedCourse
+    applicationTriggerRef.current = null
+    setRestoreApplyFocus(false)
+    setSelectedCourse(null)
+    window.dispatchEvent(new CustomEvent('ttacademy:select-application-course', {
+      detail: { course: course.title.toLowerCase() },
+    }))
+    window.requestAnimationFrame(() => {
+      const courseField = document.getElementById('application-course')
+      courseField?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      courseField?.focus({ preventScroll: true })
+    })
+  }
+
+  return (
+    <>
+      <section id="application-process" aria-labelledby="application-process-title" className="landing-courses scroll-mt-20">
+        <div className="landing-container">
+          <div className="landing-section-heading">
+            <div>
+              <p className="landing-eyebrow">Courses</p>
+              <h2 id="application-process-title">Find your course</h2>
+            </div>
+            <p>Compare the course outlines, schedules and session lengths before you apply.</p>
+          </div>
+
+          <RegistrationCountryGate>
+            <ul className="landing-course-grid">
+              {courses.map((course) => (
+                <LandingCourseCard
+                  key={course.slug}
+                  course={course}
+                  tuitionPrice={tuitionPrice}
+                  onViewCurriculum={openDetails}
+                  onApply={(selected, trigger) => beginApplication(selected, trigger)}
+                />
+              ))}
+            </ul>
+          </RegistrationCountryGate>
+        </div>
+      </section>
+
+      <LandingCourseDetails
+        course={detailsCourse}
+        tuitionPrice={tuitionPrice}
+        onClose={closeDetails}
+        onApply={(course) => beginApplication(course, detailsTriggerRef.current)}
+      />
+
+      {selectedCourse && (
+        <div
+          className="landing-application-confirmation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelectedCourse(null)
+              setRestoreApplyFocus(true)
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="course-confirmation-title"
+            className="landing-application-confirmation__dialog"
+          >
+            <p className="landing-eyebrow">Course application</p>
+            <h2 id="course-confirmation-title">Apply for {selectedCourse.title}?</h2>
+            <p>We&apos;ll select this course in the application form and take you there now.</p>
+            <div>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  setSelectedCourse(null)
+                  setRestoreApplyFocus(true)
+                }}
+                className="landing-button landing-button--outline"
+              >
+                Not yet
+              </button>
+              <button type="button" onClick={confirmCourseApplication} className="landing-button landing-button--solid">
+                Continue <ArrowUpRight aria-hidden="true" size={16} />
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  )
 }
 
 export default ApplicationSteps

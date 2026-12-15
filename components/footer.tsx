@@ -2,21 +2,24 @@
 import React from 'react'
 import { socialLinks, tiktokSocialLink } from '@/lib/social-links'
 import MainSiteBrand from './main-site-brand'
+import { PrivacySettingsButton } from './privacy-settings-button'
 
 const Footer = () => {
     const footerLinks = {
         Explore: [
             { label: 'Home', href: '#home' },
             { label: 'Courses', href: '#application-process' },
-            { label: 'Benefits', href: '#benefits-section' },
+            { label: 'Learning experience', href: '#learning-experience' },
+            { label: 'Our approach', href: '#benefits-section' },
             { label: 'Application', href: '#contact' },
             { label: 'FAQ', href: '#faq-section' },
             { label: 'Community', href: '#join-section' },
+            { label: 'Payment proof', href: '#payment-proof' },
         ],
     }
 
     return (
-        <footer className="w-full border-t border-slate-200 bg-[#f7f8f7] px-5 py-12 sm:px-8 sm:py-14 lg:px-10">
+        <footer className="landing-footer w-full">
             <div className="mx-auto max-w-7xl">
                 {/* Main Footer Content */}
                 <div className="grid grid-cols-1 gap-10 border-b border-slate-200 pb-10 text-center sm:grid-cols-[1fr_auto] sm:text-left">
@@ -24,7 +27,7 @@ const Footer = () => {
                     <div className="flex flex-col items-center sm:items-start">
                         <MainSiteBrand size="footer" />
                         <p className="mt-3 max-w-sm text-sm leading-6 text-slate-500">
-                            Empowering the next generation of tech professionals with industry-leading education.
+                            Practical technology education, built around live learning and hands-on work.
                         </p>
                     </div>
 
@@ -70,8 +73,10 @@ const Footer = () => {
                         ))}
                     </div>
 
-                    {/* Copyright */}
-                    <p className="text-xs text-slate-500">© {new Date().getFullYear()} Tech Trailblazer Academy</p>
+                    <div className="flex flex-wrap items-center justify-center gap-4">
+                        <PrivacySettingsButton className="text-xs font-medium text-slate-600 underline-offset-4 transition-colors hover:text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" />
+                        <p className="text-xs text-slate-500">© {new Date().getFullYear()} Tech Trailblazer Academy</p>
+                    </div>
                 </div>
             </div>
         </footer>

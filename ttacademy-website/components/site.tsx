@@ -5,10 +5,12 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { benefits, courses, values } from '../lib/content';
 import { courseIcons } from '../../lib/course-icons';
 import { academySocialLinks } from '../../lib/social-links';
+import { CourseCatalogue, CourseDetails } from './course-catalogue';
 import ApplicationModal from './application-modal';
 import { trackMetaLead } from '@/components/meta-pixel';
 
-type SitePage = 'home' | 'courses' | 'about' | 'contact';
+type SitePage = 'home' | 'courses' | 'course-detail' | 'about' | 'contact';
+type CourseTab = 'overview' | 'curriculum' | 'schedule' | 'assessments' | 'certification';
 
 const applicationCountries = [
   { code: 'NG', name: 'Nigeria', dial: '+234' },
@@ -20,7 +22,15 @@ const applicationCountries = [
   { code: 'DZ', name: 'Algeria', dial: '+213' },
 ];
 
-export default function Site({ page }: { page: SitePage }) {
+export default function Site({
+  page,
+  courseSlug,
+  initialTab,
+}: {
+  page: SitePage;
+  courseSlug?: string;
+  initialTab?: CourseTab;
+}) {
   const communityVideoRef = useRef<HTMLVideoElement>(null);
   const communityVideoAttemptedRef = useRef(false);
   const communityVideoPausedByUserRef = useRef(false);
@@ -31,7 +41,6 @@ export default function Site({ page }: { page: SitePage }) {
     minutes: 0,
     seconds: 0,
   });
-  const [openCourse, setOpenCourse] = useState('AI Automation');
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const [enrollError, setEnrollError] = useState('');
   const [enrollStudentCode, setEnrollStudentCode] = useState('');
@@ -42,6 +51,7 @@ export default function Site({ page }: { page: SitePage }) {
   const [applicationCourse, setApplicationCourse] = useState('');
   const [applicationEmail, setApplicationEmail] = useState('');
   const featuredCourses = [courses[4], courses[5], courses[6]];
+  const selectedCourse = courses.find((course) => course.slug === courseSlug);
 
   useEffect(() => {
     const targetDate = new Date('2027-01-17T00:00:00');
@@ -322,21 +332,22 @@ export default function Site({ page }: { page: SitePage }) {
               <p className="eyebrow eyebrow-lime">ACADEMY PROGRAMS</p>
               <h2>Find your path. Build skills that move you forward.</h2>
               <div className="program-cards">
-                {featuredCourses.map((course) => (
-                  <article className="program-card" key={course.title}>
-                    <div className="program-title">
-                      <h3>{course.title}</h3>
-                      <span className="program-icon" aria-hidden="true">
-                        {course.icon}
-                      </span>
-                    </div>
-                    <p>{course.description}</p>
-                    <div className="card-bottom">
-                      <span>Structured learning</span>
-                      <a href="/academy/courses">Learn More</a>
-                    </div>
-                  </article>
-                ))}
+                {featuredCourses.map((course) => {
+                  const ProgramIcon = courseIcons[course.title];
+                  return (
+                    <article className="program-card" key={course.title}>
+                      <div className="program-title">
+                        <h3>{course.title}</h3>
+                        <ProgramIcon className="program-icon" aria-hidden="true" />
+                      </div>
+                      <p>{course.description}</p>
+                      <div className="card-bottom">
+                        <span>Structured learning</span>
+                        <a href="/academy/courses">Learn More</a>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
               <a className="small-cta" href="/academy/courses">
                 View all courses
@@ -442,64 +453,25 @@ export default function Site({ page }: { page: SitePage }) {
             </div>
             <div className="dot-pattern dot-top" aria-hidden="true" />
             <h1>
-              Your Journey Into Tech
+              Find Your Place
               <br />
-              Starts <span>Here.</span> <b aria-hidden="true">↘</b>
+              in <span>Tech.</span> <b aria-hidden="true">↘</b>
             </h1>
             <div className="dot-pattern dot-bottom" aria-hidden="true" />
+            <p>Explore live courses, practical learning, and the curriculum before you apply.</p>
           </section>
-          <section className="course-list">
-            {courses.map((course) => {
-              const isOpen = openCourse === course.title;
-              const CourseIcon = courseIcons[course.title];
-              return (
-                <article className={`course-item${isOpen ? ' is-open' : ''}`} key={course.title}>
-                  <button
-                    className="course-toggle"
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenCourse(isOpen ? '' : course.title)}
-                  >
-                    <span className="course-title">
-                      <span>{course.title}</span>
-                      <CourseIcon className="course-course-icon" aria-hidden="true" />
-                    </span>
-                    <span className="toggle-icon" aria-hidden="true">
-                      {isOpen ? '×' : '+'}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="course-detail">
-                      <img src={course.image} alt={`${course.title} course`} />
-                      <p>{course.description}</p>
-                      <p className="duration">
-                        <strong>Duration:</strong> 4 months
-                      </p>
-                      <p className="curriculum-title">CURRICULUM:</p>
-                      <ol className="curriculum">
-                        {course.curriculum.map((module, index) => (
-                          <li key={module}>
-                            Module {index + 1}: {module}
-                          </li>
-                        ))}
-                      </ol>
-                      <p className="price">
-                        Price: <del>400,000</del> NOW <strong>50,000</strong>
-                      </p>
-                      <div className="course-footer">
-                        <strong>Structured learning</strong>
-                        <button type="button" onClick={() => openApplication(course.title)}>
-                          Apply
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </section>
+          <CourseCatalogue courses={courses} onApply={openApplication} />
           <JourneyCallout />
         </main>
+      )}
+
+      {page === 'course-detail' && selectedCourse && (
+        <CourseDetails
+          key={selectedCourse.slug}
+          course={selectedCourse}
+          onApply={openApplication}
+          initialTab={initialTab}
+        />
       )}
 
       {page === 'about' && (
