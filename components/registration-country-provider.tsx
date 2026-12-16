@@ -149,7 +149,7 @@ export function RegistrationCountryProvider({ children }: { children: ReactNode 
       const rate = country.currency === 'NGN' ? 1 : rates?.[country.currency]
       if (!rate) return null
 
-      const digits = country.currency === 'NGN' ? 0 : 2
+      const digits = 0
       return new Intl.NumberFormat(country.locale, {
         style: 'currency',
         currency: country.currency,
