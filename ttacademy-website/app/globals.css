@@ -496,6 +496,12 @@ p {
   transition: transform .35s ease;
 }
 
+.academy-course-cover--infographic img,
+.academy-course-details-image--infographic img {
+  object-fit: contain;
+  background: #1b191e;
+}
+
 .academy-course-card:hover .academy-course-cover img {
   transform: scale(1.035);
 }

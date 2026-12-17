@@ -10,7 +10,7 @@ export type ForeignCurrency = Extract<RegistrationCountry['currency'], 'ZAR' | '
 
 export const CURRENT_TUITION_NGN = 50_000
 
-export const REGULAR_TUITION_NGN_BY_COURSE: Record<string, number> = {
+export const REGULAR_TUITION_NGN_BY_COURSE: Partial<Record<string, number>> = {
   'ai-automation': 350_000,
   cybersecurity: 400_000,
   'ethical-hacking': 400_000,

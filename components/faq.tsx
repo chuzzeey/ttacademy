@@ -39,7 +39,7 @@ const FAQ = () => {
 
     return (
         <section id="faq-section" aria-labelledby="faq-title" className="landing-faq scroll-mt-20">
-            <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+            <div className="landing-container mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
                 <div className="max-w-md">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-emerald-800">Support</p>
                     <h2 id="faq-title" className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-4xl">

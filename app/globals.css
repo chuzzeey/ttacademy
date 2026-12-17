@@ -1104,6 +1104,12 @@ svg .hero-orbit-sphere {
   filter: saturate(0.86) contrast(1.015);
 }
 
+.landing-photo--infographic {
+  object-fit: contain;
+  background: #1b191e;
+  filter: none;
+}
+
 .landing-cohort {
   display: flex;
   max-width: 34rem;
@@ -1336,6 +1342,10 @@ svg .hero-orbit-sphere {
   overflow: hidden;
   aspect-ratio: 4 / 3;
   background: #e5e9e1;
+}
+
+.landing-course-card__image--infographic {
+  background: #1b191e;
 }
 
 .landing-course-card__image .landing-photo {
@@ -2065,6 +2075,13 @@ svg .hero-orbit-sphere {
   color: #dce7d4;
 }
 
+.landing-community__tiktok-icon {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #fff;
+  padding: 2px;
+}
+
 .landing-footer {
   border-top: 1px solid var(--landing-line);
   background: var(--landing-paper);
@@ -2208,6 +2225,10 @@ svg .hero-orbit-sphere {
   min-height: 13rem;
   overflow: hidden;
   background: #dbe3d7;
+}
+
+.course-details__image--infographic {
+  background: #1b191e;
 }
 
 .course-details__heading {

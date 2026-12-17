@@ -19,6 +19,10 @@ export const landingCourseImages: Record<string, { src: string; alt: string }> =
     src: '/landing-images/course-web-development-african.webp',
     alt: 'Developer coding across dual monitors in a workspace',
   },
+  'full-stack-development': {
+    src: '/course-images/full-stack-development.jpg',
+    alt: 'Full stack developer roadmap covering frontend, backend, databases, DevOps, and mobile apps',
+  },
   'backend-development': {
     src: '/landing-images/course-backend-classroom.webp',
     alt: 'Instructor leading a class of students around a table',

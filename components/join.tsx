@@ -1,5 +1,6 @@
-import { ArrowUpRight } from 'lucide-react'
-import { tiktokSocialLink } from '@/lib/social-links'
+import { socialLinks, tiktokSocialLink } from '@/lib/social-links'
+
+const whatsAppSocialLink = socialLinks.find(({ id }) => id === 'whatsapp')
 
 const Join = () => (
   <section id="join-section" aria-labelledby="community-title" className="landing-community scroll-mt-20">
@@ -10,21 +11,38 @@ const Join = () => (
         <p>Follow the academy for announcements, updates and community news.</p>
       </div>
       <div className="landing-community__links">
-        <a
-          href="https://whatsapp.com/channel/0029Vb9IAqRJUM2jVeBeA52C"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="landing-button landing-button--light"
-        >
-          WhatsApp channel <ArrowUpRight aria-hidden="true" size={16} />
-        </a>
+        {whatsAppSocialLink ? (
+          <a
+            href={whatsAppSocialLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="landing-button landing-button--light"
+          >
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              dangerouslySetInnerHTML={{ __html: whatsAppSocialLink.svg }}
+            />
+            WhatsApp channel
+          </a>
+        ) : null}
         <a
           href={tiktokSocialLink.href}
           target="_blank"
           rel="noopener noreferrer"
           className="landing-community__text-link"
         >
-          Follow on TikTok <ArrowUpRight aria-hidden="true" size={15} />
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            className="landing-community__tiktok-icon"
+            dangerouslySetInnerHTML={{ __html: tiktokSocialLink.svg }}
+          />
+          Follow on TikTok
         </a>
       </div>
     </div>

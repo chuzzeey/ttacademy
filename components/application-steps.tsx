@@ -18,9 +18,11 @@ function ApplicationSteps() {
   const detailsTriggerRef = useRef<HTMLButtonElement | null>(null)
   const applicationTriggerRef = useRef<HTMLButtonElement | null>(null)
   const tuitionPrice = formatPrice(CURRENT_TUITION_NGN) ?? ''
-  const detailsRegularTuitionPrice = detailsCourse
-    ? formatPrice(REGULAR_TUITION_NGN_BY_COURSE[detailsCourse.slug]) ?? ''
-    : ''
+  const regularTuitionPriceFor = (slug: string) => {
+    const regularTuitionNgn = REGULAR_TUITION_NGN_BY_COURSE[slug]
+    return regularTuitionNgn === undefined ? null : formatPrice(regularTuitionNgn)
+  }
+  const detailsRegularTuitionPrice = detailsCourse ? regularTuitionPriceFor(detailsCourse.slug) : null
 
   useEffect(() => {
     if (detailsCourse || !restoreDetailsFocus) return
@@ -107,7 +109,7 @@ function ApplicationSteps() {
                   key={course.slug}
                   course={course}
                   tuitionPrice={tuitionPrice}
-                  regularTuitionPrice={formatPrice(REGULAR_TUITION_NGN_BY_COURSE[course.slug]) ?? ''}
+                  regularTuitionPrice={regularTuitionPriceFor(course.slug)}
                   onViewCurriculum={openDetails}
                   onApply={(selected, trigger) => beginApplication(selected, trigger)}
                 />

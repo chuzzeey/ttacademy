@@ -18,7 +18,7 @@ export default function LandingCourseDetails({
 }: {
   course: Course | null
   tuitionPrice: string
-  regularTuitionPrice: string
+  regularTuitionPrice: string | null
   onClose: () => void
   onApply: (course: Course) => void
 }) {
@@ -61,6 +61,7 @@ export default function LandingCourseDetails({
   }
 
   const image = landingCourseImages[course.slug]
+  const isInfographicCourse = course.slug === 'full-stack-development'
   const hasCurriculum = Boolean(course.curriculum?.length)
   const activeTabId = `course-details-${course.slug}-tab-${activeTab.toLowerCase().replaceAll(' ', '-')}`
   const panelId = `course-details-${course.slug}-panel`
@@ -119,8 +120,15 @@ export default function LandingCourseDetails({
     >
       <div className="course-details">
         <header className="course-details__header">
-          <div className="course-details__image">
-            <Image src={image.src} alt={image.alt} fill sizes="(max-width: 760px) 100vw, 36vw" className="landing-photo" />
+          <div className={`course-details__image${isInfographicCourse ? ' course-details__image--infographic' : ''}`}>
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              sizes="(max-width: 760px) 100vw, 36vw"
+              className={`landing-photo${isInfographicCourse ? ' landing-photo--infographic' : ''}`}
+              style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
+            />
           </div>
           <div className="course-details__heading">
             <p className="landing-eyebrow">Course details</p>
@@ -129,7 +137,9 @@ export default function LandingCourseDetails({
             <div className="course-details__tuition">
               <span>Current tuition</span>
               <div className="course-details__prices">
-                <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+                {regularTuitionPrice ? (
+                  <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+                ) : null}
                 <strong>{tuitionPrice}</strong>
               </div>
             </div>

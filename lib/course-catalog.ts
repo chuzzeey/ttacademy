@@ -30,6 +30,12 @@ export const COURSE_CATALOG = [
     description: "Learn to build modern websites and interactive web applications.",
   },
   {
+    slug: "full-stack-development",
+    title: "Full Stack Development",
+    image: "/course-images/full-stack-development.jpg",
+    description: "Build complete web applications across responsive interfaces, server-side code, APIs, and data.",
+  },
+  {
     slug: "backend-development",
     title: "Backend Development",
     image: "/course-images/backend-development.jpg",

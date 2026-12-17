@@ -46,6 +46,8 @@ const courseDescriptions: Record<string, string> = {
     'Explore the design and development of AI agents and tool-enabled workflows.',
   'web-development':
     'Explore the technologies and practices used to build modern websites and web applications.',
+  'full-stack-development':
+    'Build complete web applications across responsive interfaces, server-side code, APIs, and data.',
   'backend-development':
     'Build backend skills from Python fundamentals through a secure, deployed Node.js API.',
   'frontend-development':

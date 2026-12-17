@@ -33,11 +33,12 @@ interface CourseCardProps {
 
 function CourseCard({ course, onApply }: CourseCardProps) {
   const CourseIcon = courseIcons[course.title];
+  const isInfographicCourse = course.slug === 'full-stack-development';
 
   return (
     <article className="academy-course-card">
       <Link
-        className="academy-course-cover"
+        className={`academy-course-cover${isInfographicCourse ? ' academy-course-cover--infographic' : ''}`}
         href={`/academy/courses/${course.slug}`}
         aria-label={`View ${course.title} curriculum`}
       >
@@ -47,6 +48,7 @@ function CourseCard({ course, onApply }: CourseCardProps) {
           width={720}
           height={450}
           sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+          style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
         />
       </Link>
       <div className="academy-course-card-content">
@@ -158,6 +160,7 @@ export function CourseDetails({
 }) {
   const [activeTab, setActiveTab] = useState<CourseTab>(initialTab);
   const CourseIcon = courseIcons[course.title];
+  const isInfographicCourse = course.slug === 'full-stack-development';
 
   return (
     <main className="academy-course-details">
@@ -165,7 +168,7 @@ export function CourseDetails({
         <ArrowLeft aria-hidden="true" size={17} /> All courses
       </Link>
       <header className="academy-course-details-header">
-        <div className="academy-course-details-image">
+        <div className={`academy-course-details-image${isInfographicCourse ? ' academy-course-details-image--infographic' : ''}`}>
           <Image
             src={course.image}
             alt=""
@@ -173,6 +176,7 @@ export function CourseDetails({
             height={720}
             sizes="(max-width: 800px) 100vw, 50vw"
             priority
+            style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
           />
         </div>
         <div className="academy-course-details-heading">

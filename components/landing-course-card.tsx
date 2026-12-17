@@ -13,23 +13,25 @@ export default function LandingCourseCard({
 }: {
   course: Course
   tuitionPrice: string
-  regularTuitionPrice: string
+  regularTuitionPrice: string | null
   onViewCurriculum: (course: Course, trigger: HTMLButtonElement) => void
   onApply: (course: Course, trigger: HTMLButtonElement) => void
 }) {
   const image = landingCourseImages[course.slug]
   const CourseIcon = courseIcons[course.title]
+  const isInfographicCourse = course.slug === 'full-stack-development'
 
   return (
     <li className="landing-course-card">
       <article>
-        <div className="landing-course-card__image">
+        <div className={`landing-course-card__image${isInfographicCourse ? ' landing-course-card__image--infographic' : ''}`}>
           <Image
             src={image.src}
             alt={image.alt}
             fill
             sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
-            className="landing-photo"
+            className={`landing-photo${isInfographicCourse ? ' landing-photo--infographic' : ''}`}
+            style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
           />
         </div>
 
@@ -53,7 +55,9 @@ export default function LandingCourseCard({
           <div className="landing-course-card__tuition">
             <span>Current tuition</span>
             <div className="landing-course-card__prices">
-              <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+              {regularTuitionPrice ? (
+                <del aria-label={`Regular tuition ${regularTuitionPrice}`}>{regularTuitionPrice}</del>
+              ) : null}
               <strong>{tuitionPrice}</strong>
             </div>
           </div>

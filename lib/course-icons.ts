@@ -20,6 +20,7 @@ export const courseIcons: Record<string, LucideIcon> = {
   'Ethical Hacking': Bug,
   'AI Agent Development': Bot,
   'Web Development': Code2,
+  'Full Stack Development': Code2,
   'Backend Development': Server,
   'Frontend Development': Monitor,
   'Data Analytics': BarChart3,
