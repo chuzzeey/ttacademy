@@ -1363,22 +1363,65 @@ svg .hero-orbit-sphere {
   padding: clamp(1rem, 2vw, 1.4rem);
 }
 
-.landing-course-card__duration {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.55rem;
-  margin: 0 0 0.8rem;
-  color: #506052;
-  font-size: 0.74rem;
-  line-height: 1.4;
+.course-duration-badge {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin: 0 0 0.9rem;
+  overflow: hidden;
+  border: 1px solid rgb(39 86 55 / 14%);
+  border-radius: 11px;
+  padding: 0.7rem 0.85rem 0.72rem 1rem;
+  background:
+    radial-gradient(ellipse at 72% 45%, rgb(134 190 139 / 20%), transparent 68%),
+    linear-gradient(105deg, #f8fbf6 0%, #edf5eb 48%, #f8fbf6 100%);
+  box-shadow:
+    0 4px 14px rgb(39 86 55 / 9%),
+    inset 0 1px 0 rgb(255 255 255 / 90%);
+  color: #173b2a;
 }
 
-.landing-course-card__duration span {
-  color: #879188;
-  font-size: 0.68rem;
-  font-weight: 620;
-  letter-spacing: 0.07em;
+.course-duration-badge::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #b8d7b6, #79ad7d 52%, #b8d7b6);
+  box-shadow: 0 0 8px rgb(87 139 94 / 20%);
+  content: '';
+}
+
+.course-duration-badge__label {
+  color: #587360;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
   text-transform: uppercase;
+}
+
+.course-duration-badge strong {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.course-duration-badge__weeks {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  border: 1px solid rgb(39 86 55 / 12%);
+  border-radius: 999px;
+  padding: 0.4rem 0.65rem;
+  background: rgb(255 255 255 / 68%);
+  color: #244b32;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .landing-course-card__title {
@@ -2355,13 +2398,6 @@ svg .hero-orbit-sphere {
   color: var(--landing-deep);
   font-size: 1rem;
   font-weight: 620;
-}
-
-.course-details__coming-soon {
-  border-left: 3px solid #aebda3;
-  padding: 0.3rem 0 0.3rem 0.9rem;
-  color: var(--landing-forest) !important;
-  font-weight: 600;
 }
 
 .course-details__curriculum {

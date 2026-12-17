@@ -62,7 +62,6 @@ export default function LandingCourseDetails({
 
   const image = landingCourseImages[course.slug]
   const isInfographicCourse = course.slug === 'full-stack-development'
-  const hasCurriculum = Boolean(course.curriculum?.length)
   const activeTabId = `course-details-${course.slug}-tab-${activeTab.toLowerCase().replaceAll(' ', '-')}`
   const panelId = `course-details-${course.slug}-panel`
 
@@ -196,12 +195,8 @@ export default function LandingCourseDetails({
               <p className="landing-eyebrow">Overview</p>
               <h3>A clear view of the course</h3>
               <p>{course.description}</p>
-              <h4>Learning outcomes</h4>
-              <p>
-                {hasCurriculum
-                  ? 'The supplied curriculum does not list a separate outcomes statement. Review its documented modules and topics in the Curriculum tab.'
-                  : 'Learning outcomes will be added when the course curriculum is published.'}
-              </p>
+              <h4>Programme outline</h4>
+              <p>Review the course-specific modules, weekly topics, and project work in the Curriculum tab.</p>
             </section>
           )}
 
@@ -209,27 +204,23 @@ export default function LandingCourseDetails({
             <section className="course-details__section">
               <p className="landing-eyebrow">Curriculum</p>
               <h3>What the course covers</h3>
-              {hasCurriculum ? (
-                <div className="course-details__curriculum">
-                  {course.curriculum?.map((section, sectionIndex) => (
-                    <details key={section.title} className="course-details__module" open={sectionIndex === 0}>
-                      <summary>{section.title}</summary>
-                      <div className="course-details__weeks">
-                        {section.weeks.map((week) => (
-                          <details key={week.title} className="course-details__week">
-                            <summary>{week.title}</summary>
-                            <ul>
-                              {week.topics.map((topic) => <li key={topic}>{topic}</li>)}
-                            </ul>
-                          </details>
-                        ))}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              ) : (
-                <p className="course-details__coming-soon">Curriculum coming soon.</p>
-              )}
+              <div className="course-details__curriculum">
+                {course.curriculum.map((section, sectionIndex) => (
+                  <details key={section.title} className="course-details__module" open={sectionIndex === 0}>
+                    <summary>{section.title}</summary>
+                    <div className="course-details__weeks">
+                      {section.weeks.map((week) => (
+                        <details key={week.title} className="course-details__week">
+                          <summary>{week.title}</summary>
+                          <ul>
+                            {week.topics.map((topic) => <li key={topic}>{topic}</li>)}
+                          </ul>
+                        </details>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </div>
             </section>
           )}
 
@@ -239,9 +230,10 @@ export default function LandingCourseDetails({
               <h3>Plan your learning time</h3>
               <dl className="course-details__facts">
                 <div><dt><Video aria-hidden="true" /> Mode of learning</dt><dd>Live virtual classes</dd></div>
-                {course.schedule.duration && (
-                  <div><dt><CalendarDays aria-hidden="true" /> Programme duration</dt><dd>{course.schedule.duration}</dd></div>
-                )}
+                <div>
+                  <dt><CalendarDays aria-hidden="true" /> Programme duration</dt>
+                  <dd>{course.schedule.duration.months} months / {course.schedule.duration.weeks} weeks</dd>
+                </div>
                 <div><dt><CalendarDays aria-hidden="true" /> Class frequency</dt><dd>{course.schedule.frequency}</dd></div>
                 <div><dt><Clock3 aria-hidden="true" /> Session duration</dt><dd>{course.schedule.sessionLength}</dd></div>
               </dl>

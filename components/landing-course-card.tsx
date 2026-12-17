@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, Clock3 } from 'lucide-react'
 import type { Course } from '@/ttacademy-website/lib/content'
 import { courseIcons } from '@/lib/course-icons'
 import { landingCourseImages } from '@/lib/landing-course-images'
+import CourseDurationBadge from '@/components/course-duration-badge'
 
 export default function LandingCourseCard({
   course,
@@ -36,12 +37,7 @@ export default function LandingCourseCard({
         </div>
 
         <div className="landing-course-card__body">
-          {course.schedule.duration && (
-            <p className="landing-course-card__duration">
-              <span>Programme length</span>
-              {course.schedule.duration}
-            </p>
-          )}
+          <CourseDurationBadge duration={course.schedule.duration} />
 
           <div className="landing-course-card__title">
             <span className="landing-course-card__icon">

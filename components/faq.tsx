@@ -22,7 +22,7 @@ const faqs = [
     },
     {
         question: 'Can I review a curriculum before applying?',
-        answer: 'Yes. Choose View Curriculum on a course card to see its supplied modules and topics. If a curriculum has not been supplied, the course details say “Curriculum coming soon.”',
+        answer: 'Yes. Choose View Curriculum on a course card to review the course-specific modules, weekly topics, and project work before applying.',
     },
     {
         question: 'Do students receive a certificate?',

@@ -1,13 +1,16 @@
 import { COURSE_CATALOG } from '../../lib/course-catalog';
 
+type CourseSlug = (typeof COURSE_CATALOG)[number]['slug'];
+type NonEmptyArray<T> = [T, ...T[]];
+
 export interface CurriculumWeek {
   title: string;
-  topics: string[];
+  topics: NonEmptyArray<string>;
 }
 
 export interface CurriculumSection {
   title: string;
-  weeks: CurriculumWeek[];
+  weeks: NonEmptyArray<CurriculumWeek>;
 }
 
 export interface AssessmentWeight {
@@ -20,22 +23,27 @@ export interface AssessmentCriterion {
   detail: string;
 }
 
+export interface CourseDuration {
+  months: number;
+  weeks: number;
+}
+
 export interface Course {
   slug: string;
   title: string;
   image: string;
   description: string;
   schedule: {
-    duration?: string;
+    duration: CourseDuration;
     frequency: string;
     sessionLength: string;
   };
-  curriculum?: CurriculumSection[];
+  curriculum: NonEmptyArray<CurriculumSection>;
   assessmentWeights?: AssessmentWeight[];
   assessmentCriteria?: AssessmentCriterion[];
 }
 
-const courseDescriptions: Record<string, string> = {
+const courseDescriptions: Record<CourseSlug, string> = {
   'ai-automation':
     'Build a Telegram-based AI business assistant for tracking sales, stock, and expenses with Google Sheets and Make.com.',
   cybersecurity:
@@ -64,10 +72,10 @@ const courseDescriptions: Record<string, string> = {
     'Explore video production and AI-assisted editing workflows.',
 };
 
-const curriculumByCourse: Record<string, CurriculumSection[]> = {
+const curriculumByCourse: Record<CourseSlug, NonEmptyArray<CurriculumSection>> = {
   'ai-automation': [
     {
-      title: 'Weeks 1–4 — Build a Telegram AI Business Assistant',
+      title: 'Month 1 — Foundations and first workflow (Weeks 1–4)',
       weeks: [
         {
           title: 'Week 1 — How automation thinks (Sessions 1–4)',
@@ -100,13 +108,135 @@ const curriculumByCourse: Record<string, CurriculumSection[]> = {
           ],
         },
         {
-          title: 'Week 4 — Reports, reliability, and real clients (Sessions 13–16)',
+          title: 'Week 4 — Reports, reliability, and first checkpoint (Sessions 13–16)',
           topics: [
             'Session 13: End-of-day email — build a scheduled scenario using the Africa/Lagos timezone and send the daily summary',
             'Session 14: Smarter summaries — use today’s figures and 7-day averages for data-based suggestions, skip days without entries, and optionally send an evening Telegram summary',
             'Session 15: Reliability, costs, and fit — add error handling, estimate credits, use the fit questionnaire, and discuss when a paid plan is needed',
-            'Session 16: Capstone — present and demo the project, complete the assessment, and give course feedback',
-            'Final project: Telegram bot, Google Sheet with products and stock, scheduled daily email, and short presentation',
+            'Session 16: Checkpoint — demonstrate the first workflow, review its limits, and plan improvements for the remaining months',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Reliable AI and data workflows (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Data quality and spreadsheet validation (Sessions 17–20)',
+          topics: [
+            'Session 17: Define a data dictionary for sales, expenses, products, and stock; separate original messages from approved records',
+            'Session 18: Add controlled categories, required fields, and validation rules; document how incomplete entries are flagged',
+            'Session 19: Build deterministic totals and stock calculations in Sheets, then verify them against hand-calculated examples',
+            'Session 20: Review duplicates, date formats, and invalid values; create a checklist for correcting source data',
+          ],
+        },
+        {
+          title: 'Week 6 — Structured AI extraction (Sessions 21–24)',
+          topics: [
+            'Session 21: Define a narrow extraction task and a fixed output schema for approved business messages',
+            'Session 22: Ask the model for structured fields and validate the returned shape before any spreadsheet update',
+            'Session 23: Keep calculations in deterministic spreadsheet formulas; compare model-extracted values with the original message',
+            'Session 24: Record uncertain fields for human review instead of guessing or silently saving incomplete data',
+          ],
+        },
+        {
+          title: 'Week 7 — Ambiguity, clarification, and corrections (Sessions 25–28)',
+          topics: [
+            'Session 25: Identify ambiguous products, quantities, and categories using a supplied test set',
+            'Session 26: Design clarification messages that show the unresolved fields and wait for confirmation',
+            'Session 27: Create a correction workflow that preserves the original entry and records who approved the change',
+            'Session 28: Test shorthand, typos, multiple items, and unsupported requests; document expected safe responses',
+          ],
+        },
+        {
+          title: 'Week 8 — Workflow testing and reliability (Sessions 29–32)',
+          topics: [
+            'Session 29: Write a test matrix for normal inputs, missing fields, duplicate messages, and service failures',
+            'Session 30: Prevent duplicate records when a message or integration event is retried',
+            'Session 31: Add clear error states and an operator review queue for failed or uncertain records',
+            'Session 32: Run the test matrix, log results, and prioritize fixes by data accuracy and user impact',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Products, stock, and reporting (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Product catalogue and matching rules (Sessions 33–36)',
+          topics: [
+            'Session 33: Design a product catalogue with stable IDs, names, prices, units, and minimum stock levels',
+            'Session 34: Add approved aliases and define when a message must be clarified rather than matched automatically',
+            'Session 35: Import a sample catalogue, check for duplicate IDs, and verify opening stock with a supplied count sheet',
+            'Session 36: Test product lookups and document how staff request a catalogue correction',
+          ],
+        },
+        {
+          title: 'Week 10 — Sales, restocks, and stock reconciliation (Sessions 37–40)',
+          topics: [
+            'Session 37: Record sales and restocks as separate events with timestamps and source references',
+            'Session 38: Calculate stock from approved events and compare the result with a manual count',
+            'Session 39: Handle returns, damaged items, and count adjustments through reviewed correction records',
+            'Session 40: Investigate mismatches with an audit trail; never overwrite the event history to hide a difference',
+          ],
+        },
+        {
+          title: 'Week 11 — Stock status and operator controls (Sessions 41–44)',
+          topics: [
+            'Session 41: Set and test clear low-stock thresholds using sample product data',
+            'Session 42: Create a read-only stock summary and a concise low-stock alert',
+            'Session 43: Review access roles and ensure only authorized users can submit or approve changes',
+            'Session 44: Test the stock summary against manual counts and record any limitations',
+          ],
+        },
+        {
+          title: 'Week 12 — Useful, evidence-based business reports (Sessions 45–48)',
+          topics: [
+            'Session 45: Define daily and weekly report fields from recorded data, including an explicit no-data state',
+            'Session 46: Compare current totals with prior periods only when the source data is complete and comparable',
+            'Session 47: Schedule a report in the correct timezone and verify its recipients and delivery time',
+            'Session 48: Review report wording so every figure is traceable to a recorded calculation, not model-generated guesses',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Operations, capstone, and handover (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Integrations and operational safeguards (Sessions 49–52)',
+          topics: [
+            'Session 49: Map each integration, the data it receives, and the action it is allowed to perform',
+            'Session 50: Store service credentials using the platform’s protected settings and rotate them when required',
+            'Session 51: Add bounded retries and a clear alert for failures that need a person to intervene',
+            'Session 52: Review data minimization, retention, consent, and safe handling of customer information',
+          ],
+        },
+        {
+          title: 'Week 14 — Usability, cost, and service limits (Sessions 53–56)',
+          topics: [
+            'Session 53: Test message wording and confirmation steps with realistic sample users',
+            'Session 54: Estimate usage from measured sample runs and document free-tier or paid-service limits',
+            'Session 55: Compare the automated workflow with the existing manual process and identify when automation is not appropriate',
+            'Session 56: Prepare an operator guide covering routine use, errors, corrections, and escalation',
+          ],
+        },
+        {
+          title: 'Week 15 — Capstone build and verification (Sessions 57–60)',
+          topics: [
+            'Session 57: Confirm the capstone requirements, data boundaries, user roles, and acceptance checks',
+            'Session 58: Build the Telegram workflow, validated Sheets records, product stock view, and scheduled report',
+            'Session 59: Run the full test matrix, reconcile sample stock, and correct documented issues',
+            'Session 60: Complete a privacy, access, reliability, and cost review before the demonstration',
+          ],
+        },
+        {
+          title: 'Week 16 — Demonstration and maintenance handover (Sessions 61–64)',
+          topics: [
+            'Session 61: Run a supervised end-to-end demonstration using fictional or approved sample business data',
+            'Session 62: Present the test results, known limitations, and the manual fallback process',
+            'Session 63: Deliver the workflow diagram, operator guide, and maintenance checklist',
+            'Session 64: Present the capstone, receive feedback, and complete the final assessment',
           ],
         },
       ],
@@ -896,42 +1026,976 @@ const curriculumByCourse: Record<string, CurriculumSection[]> = {
       ],
     },
   ],
+  'ethical-hacking': [
+    {
+      title: 'Month 1 — Ethics, systems, and scope (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — Authorization and professional conduct',
+          topics: [
+            'Study written authorization, ownership, privacy, rules of engagement, and the legal boundaries of security work',
+            'Exercise: assess a fictional engagement brief and identify what is in scope, out of scope, and unclear',
+          ],
+        },
+        {
+          title: 'Week 2 — Security foundations and risk',
+          topics: [
+            'Review confidentiality, integrity, availability, threat, vulnerability, impact, and risk using non-operational examples',
+            'Exercise: rank fictional business risks and explain the assumptions behind each rating',
+          ],
+        },
+        {
+          title: 'Week 3 — How systems and web applications fit together',
+          topics: [
+            'Study operating-system, network, browser, web-service, identity, and data-flow concepts through diagrams',
+            'Exercise: map a supplied sample application and mark trust boundaries without interacting with live systems',
+          ],
+        },
+        {
+          title: 'Week 4 — Threat modeling and assessment planning',
+          topics: [
+            'Use a structured threat-modeling process to identify assets, users, trust boundaries, and likely failure points',
+            'Deliverable: a written assessment plan for an instructor-provided fictional environment',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Safe assessment and security controls (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Rules of engagement and lab safety',
+          topics: [
+            'Define permitted activities, time windows, data handling, stop conditions, and escalation contacts',
+            'Exercise: review a deliberately isolated training-lab plan and reject any action outside its authorization',
+          ],
+        },
+        {
+          title: 'Week 6 — Asset inventory and configuration review',
+          topics: [
+            'Review instructor-supplied inventories and configuration summaries to identify unsupported or exposed services at a conceptual level',
+            'Deliverable: a prioritized list of questions and safe verification steps for the fictional system owner',
+          ],
+        },
+        {
+          title: 'Week 7 — Web application security concepts',
+          topics: [
+            'Study common web-risk categories, secure design principles, input handling, authentication, and session management conceptually',
+            'Exercise: inspect a code-review worksheet and recommend defensive controls without reproducing vulnerabilities',
+          ],
+        },
+        {
+          title: 'Week 8 — Vulnerability assessment and prioritization',
+          topics: [
+            'Learn how severity, exposure, business impact, confidence, and compensating controls inform prioritization',
+            'Deliverable: rank a supplied set of fictional findings and document uncertainty and false-positive checks',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Defensive validation and response (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Identity and access review',
+          topics: [
+            'Review least privilege, multi-factor authentication, account lifecycle, service identities, and access-review practices',
+            'Exercise: audit a fictional access matrix and recommend safe changes for its owner to approve',
+          ],
+        },
+        {
+          title: 'Week 10 — Secure configuration and endpoint protection',
+          topics: [
+            'Study patch management, secure baselines, endpoint protection, encryption, and configuration ownership',
+            'Deliverable: compare a sample configuration checklist with a fictional baseline and record remediation priorities',
+          ],
+        },
+        {
+          title: 'Week 11 — Logging, monitoring, and incident handling',
+          topics: [
+            'Learn what useful security logs contain, how alerts are triaged, and how evidence is handled responsibly',
+            'Exercise: review a sanitized event timeline and prepare an escalation note without touching a live system',
+          ],
+        },
+        {
+          title: 'Week 12 — Incident response and recovery',
+          topics: [
+            'Study preparation, identification, containment, recovery, communication, and lessons learned at a process level',
+            'Exercise: participate in a tabletop scenario and document decisions, owners, and recovery checks',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Reporting, remediation, and capstone (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Evidence quality and finding records',
+          topics: [
+            'Learn to record source, time, scope, confidence, business impact, and privacy considerations for a finding',
+            'Exercise: turn instructor-provided lab observations into concise, non-sensitive evidence notes',
+          ],
+        },
+        {
+          title: 'Week 14 — Remediation and safe verification',
+          topics: [
+            'Match common risk categories to defensive fixes, owners, acceptance criteria, and rollback plans',
+            'Exercise: validate a proposed fix using a supplied checklist and sanitized before-and-after evidence',
+          ],
+        },
+        {
+          title: 'Week 15 — Assessment report and stakeholder briefing',
+          topics: [
+            'Organize an authorized assessment report with an executive summary, scope, prioritized findings, and practical mitigations',
+            'Deliverable: present recommendations clearly to both technical and non-technical stakeholders',
+          ],
+        },
+        {
+          title: 'Week 16 — Authorized lab capstone',
+          topics: [
+            'Complete a supervised review of an instructor-owned training environment using only the approved scope and supplied materials',
+            'Present the risk summary, defensive recommendations, limitations, and lessons learned',
+          ],
+        },
+      ],
+    },
+  ],
+  'ai-agent-development': [
+    {
+      title: 'Month 1 — Agent foundations and reliable outputs (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — AI systems, agents, and task boundaries',
+          topics: [
+            'Distinguish a language model, a deterministic workflow, and an agent; identify tasks that should remain human-led',
+            'Exercise: define a narrow assistant task, allowed inputs, prohibited actions, and a clear completion condition',
+          ],
+        },
+        {
+          title: 'Week 2 — Prompting and structured responses',
+          topics: [
+            'Write clear instructions, examples, and output schemas; test how ambiguous requests affect results',
+            'Deliverable: a small set of test cases with expected structured outputs and failure responses',
+          ],
+        },
+        {
+          title: 'Week 3 — Programming and model interfaces',
+          topics: [
+            'Use introductory Python, JSON, environment configuration, and a model API in a controlled learning project',
+            'Exercise: handle valid output, malformed output, timeouts, and unavailable-service responses',
+          ],
+        },
+        {
+          title: 'Week 4 — Evaluation and grounding',
+          topics: [
+            'Compare model outputs with trusted source material and distinguish supported facts from uncertainty',
+            'Deliverable: a baseline evaluation set that tracks correctness, clarity, and safe fallback behavior',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Tools, state, and knowledge (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Tool design and permission boundaries',
+          topics: [
+            'Design narrow, typed tool interfaces with explicit input validation and least-privilege permissions',
+            'Exercise: connect a read-only tool to a local sample dataset and confirm that unsupported actions are rejected',
+          ],
+        },
+        {
+          title: 'Week 6 — State, memory, and privacy',
+          topics: [
+            'Compare conversation context, short-lived state, and durable memory; decide what should not be retained',
+            'Deliverable: a data-retention and deletion plan for a fictional assistant',
+          ],
+        },
+        {
+          title: 'Week 7 — Retrieval and source-aware answers',
+          topics: [
+            'Organize approved reference documents and return relevant excerpts with clear source attribution',
+            'Exercise: test missing, conflicting, and outdated source material and prefer an explicit uncertainty response',
+          ],
+        },
+        {
+          title: 'Week 8 — Human review and safe handoffs',
+          topics: [
+            'Identify high-impact decisions that require confirmation and design clear approval steps',
+            'Deliverable: map the assistant’s handoff, refusal, and recovery paths for ambiguous requests',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Orchestration, testing, and resilience (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Workflow orchestration',
+          topics: [
+            'Break a multi-step task into observable stages with explicit inputs, outputs, and stop conditions',
+            'Exercise: compare an agent loop with a simpler deterministic workflow and justify the safer choice',
+          ],
+        },
+        {
+          title: 'Week 10 — Tool-call validation and error handling',
+          topics: [
+            'Validate every proposed tool call against its schema, permissions, and current task context',
+            'Deliverable: add bounded retries, actionable error messages, and a human escalation path',
+          ],
+        },
+        {
+          title: 'Week 11 — Adversarial and edge-case evaluation',
+          topics: [
+            'Test conflicting instructions, irrelevant context, malformed inputs, and attempts to exceed the assistant’s stated role',
+            'Exercise: document safe expected behavior and revise prompts or permissions when a test fails',
+          ],
+        },
+        {
+          title: 'Week 12 — Quality, latency, and cost',
+          topics: [
+            'Measure response quality, response time, and token or service usage with a repeatable test set',
+            'Deliverable: recommend a model and workflow configuration based on measured needs and limits',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Product integration and capstone (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — User experience and accessibility',
+          topics: [
+            'Design clear progress, source, confirmation, and error states for an assistant interface',
+            'Exercise: review the interface with keyboard navigation and a small set of accessibility checks',
+          ],
+        },
+        {
+          title: 'Week 14 — Deployment and operations',
+          topics: [
+            'Review environment configuration, secrets handling, logging, monitoring, and data minimization before deployment',
+            'Deliverable: create a deployment checklist and an operator runbook for a sample project',
+          ],
+        },
+        {
+          title: 'Week 15 — Capstone implementation',
+          topics: [
+            'Build a bounded assistant for an approved use case with source grounding, validated tools, and human review',
+            'Run the evaluation set and record known limitations, failure cases, and improvement priorities',
+          ],
+        },
+        {
+          title: 'Week 16 — Capstone review and handover',
+          topics: [
+            'Demonstrate the assistant, its safe boundaries, its evaluation results, and its recovery behavior',
+            'Submit source documentation, a test report, and a maintenance plan; complete peer and instructor review',
+          ],
+        },
+      ],
+    },
+  ],
+  'web-development': [
+    {
+      title: 'Month 1 — Web foundations and page structure (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — How the web works',
+          topics: [
+            'Learn browsers, servers, URLs, requests, responses, and the roles of HTML, CSS, and JavaScript',
+            'Exercise: inspect a simple page and sketch its document structure',
+          ],
+        },
+        {
+          title: 'Week 2 — Semantic HTML and content',
+          topics: [
+            'Build pages with headings, sections, links, images, lists, and accessible form elements',
+            'Deliverable: a multi-section profile or small-business page using meaningful HTML',
+          ],
+        },
+        {
+          title: 'Week 3 — CSS, layout, and visual hierarchy',
+          topics: [
+            'Apply selectors, the box model, typography, color, spacing, Flexbox, and Grid',
+            'Exercise: style a supplied page and verify its layout at different screen sizes',
+          ],
+        },
+        {
+          title: 'Week 4 — Responsive design and accessibility',
+          topics: [
+            'Create responsive layouts and review keyboard access, contrast, labels, and image descriptions',
+            'Deliverable: improve the Month 1 page using an accessibility and responsive-design checklist',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — JavaScript and browser interaction (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — JavaScript fundamentals',
+          topics: [
+            'Practice variables, data types, operators, conditions, loops, arrays, objects, and functions',
+            'Exercise: solve small page-focused problems and explain the result before running the code',
+          ],
+        },
+        {
+          title: 'Week 6 — DOM and events',
+          topics: [
+            'Select and update page elements, respond to user events, and keep interface state understandable',
+            'Deliverable: create an interactive menu, tab set, or form feedback pattern',
+          ],
+        },
+        {
+          title: 'Week 7 — Forms and input handling',
+          topics: [
+            'Build accessible forms, validate expected fields, and display clear success and error messages',
+            'Exercise: test empty, invalid, and valid submissions without exposing private data',
+          ],
+        },
+        {
+          title: 'Week 8 — Reusable code and browser debugging',
+          topics: [
+            'Organize scripts into functions and modules; use browser developer tools to find and explain errors',
+            'Deliverable: refactor an interactive page and document its main behaviors',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Data, APIs, and modern interfaces (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Asynchronous JavaScript',
+          topics: [
+            'Understand promises, async functions, loading states, and recoverable request errors',
+            'Exercise: consume a public practice dataset and handle an unavailable response gracefully',
+          ],
+        },
+        {
+          title: 'Week 10 — Working with APIs',
+          topics: [
+            'Read API documentation, send basic requests, and render returned data without assuming fields exist',
+            'Deliverable: build a small data display with loading, empty, and error states',
+          ],
+        },
+        {
+          title: 'Week 11 — Component-based interface foundations',
+          topics: [
+            'Explore reusable components, props, state, and routing using a beginner-friendly framework introduction',
+            'Exercise: convert repeated page elements into small reusable components',
+          ],
+        },
+        {
+          title: 'Week 12 — Testing and interface quality',
+          topics: [
+            'Check core user flows, responsive behavior, accessibility basics, and common browser errors',
+            'Deliverable: write a manual test checklist and fix the highest-impact issues in the project',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Publishing and portfolio project (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Search, metadata, and performance basics',
+          topics: [
+            'Add descriptive page titles, metadata, optimized images, and efficient loading practices',
+            'Exercise: audit a sample site and record practical improvements',
+          ],
+        },
+        {
+          title: 'Week 14 — Version control and collaboration',
+          topics: [
+            'Use Git for commits, branches, review, and recovery from common mistakes',
+            'Deliverable: prepare a clean project repository with a clear README and contribution notes',
+          ],
+        },
+        {
+          title: 'Week 15 — Final website build',
+          topics: [
+            'Plan and build a responsive multi-page website with an interactive feature and a clear content goal',
+            'Test the project with a browser, accessibility checklist, and peer review',
+          ],
+        },
+        {
+          title: 'Week 16 — Deployment and presentation',
+          topics: [
+            'Publish the project using an approved hosting service and verify its production pages and links',
+            'Present the design decisions, technical work, testing, and next steps for the portfolio',
+          ],
+        },
+      ],
+    },
+  ],
+  'full-stack-development': [
+    {
+      title: 'Month 1 — Frontend foundations (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — HTML, CSS, and browser fundamentals',
+          topics: [
+            'Build semantic pages and style them with core CSS, responsive layout, and accessible content patterns',
+            'Deliverable: a responsive static page based on a supplied project brief',
+          ],
+        },
+        {
+          title: 'Week 2 — JavaScript and browser behavior',
+          topics: [
+            'Use JavaScript fundamentals, DOM events, form handling, and browser developer tools',
+            'Exercise: add validated interactions and clear loading, success, and error states',
+          ],
+        },
+        {
+          title: 'Week 3 — Components and frontend frameworks',
+          topics: [
+            'Build reusable components and stateful pages with React; compare Vue and Angular at a conceptual level',
+            'Deliverable: a small component-based interface with a consistent layout',
+          ],
+        },
+        {
+          title: 'Week 4 — Frontend styling and quality',
+          topics: [
+            'Review UI libraries and styling approaches, responsive behavior, accessibility, and frontend testing',
+            'Exercise: refine the project against a design brief and test common user flows',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Backend services and APIs (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Backend concepts and language choices',
+          topics: [
+            'Study server responsibilities, HTTP, routing, environment configuration, and the role of application frameworks',
+            'Compare common backend ecosystems shown in the course roadmap; implement the course project with one selected stack',
+          ],
+        },
+        {
+          title: 'Week 6 — API design and validation',
+          topics: [
+            'Design resource-oriented endpoints, validate inputs, return consistent responses, and document API behavior',
+            'Deliverable: an API contract and a small service with predictable success and error responses',
+          ],
+        },
+        {
+          title: 'Week 7 — User identity and application safety',
+          topics: [
+            'Study authentication concepts, authorization checks, secure session handling, and privacy-aware data access',
+            'Exercise: review a sample design against a defensive security checklist and fix identified weaknesses',
+          ],
+        },
+        {
+          title: 'Week 8 — Backend tests and service reliability',
+          topics: [
+            'Test expected routes, validation failures, persistence behavior, and service errors',
+            'Deliverable: a repeatable test set and a short API operations guide',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Databases and data services (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Relational data and SQL',
+          topics: [
+            'Model related data and practice SQL queries, constraints, joins, and transactions with PostgreSQL or MySQL',
+            'Deliverable: a relational schema and queries for the course project',
+          ],
+        },
+        {
+          title: 'Week 10 — Persistence, migrations, and data quality',
+          topics: [
+            'Connect the service to its database, manage schema changes, and validate data at the application boundary',
+            'Exercise: test migrations, invalid records, and backup-and-restore expectations using sample data',
+          ],
+        },
+        {
+          title: 'Week 11 — NoSQL and caching concepts',
+          topics: [
+            'Compare document, key-value, graph, and search data models; introduce MongoDB and Redis use cases',
+            'Exercise: choose a suitable data model for sample requirements and explain its trade-offs',
+          ],
+        },
+        {
+          title: 'Week 12 — Search and asynchronous messaging overview',
+          topics: [
+            'Learn when search indexes, queues, and event-driven processing are useful; survey Kafka, SQS, and similar services',
+            'Deliverable: diagram a simple background task and identify how failures and duplicate messages are handled',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Delivery, mobile, and capstone (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Deployment and web-server basics',
+          topics: [
+            'Package a service, configure environments, and understand the role of a reverse proxy such as NGINX',
+            'Exercise: prepare a deployment checklist that keeps credentials and private configuration out of source control',
+          ],
+        },
+        {
+          title: 'Week 14 — Containers, automation, and cloud overview',
+          topics: [
+            'Introduce containers, CI workflows, infrastructure automation, and cloud deployment concepts using an approved provider',
+            'Compare AWS and Azure service categories without attempting to cover every vendor-specific feature',
+          ],
+        },
+        {
+          title: 'Week 15 — Mobile delivery and integrated capstone',
+          topics: [
+            'Compare progressive web apps and cross-platform mobile approaches such as React Native; review native platform options at a high level',
+            'Integrate the frontend, API, database, and deployment for the capstone project',
+          ],
+        },
+        {
+          title: 'Week 16 — Verification and project presentation',
+          topics: [
+            'Run functional, accessibility, data, and deployment checks; document the project’s scope and known limitations',
+            'Present the working application, architecture choices, test evidence, and a plan for future improvements',
+          ],
+        },
+      ],
+    },
+  ],
+  'uiux-design': [
+    {
+      title: 'Month 1 — User research and problem definition (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — User-centred design foundations',
+          topics: [
+            'Study the design process, user needs, accessibility, ethics, and the difference between assumptions and evidence',
+            'Deliverable: define a clear design challenge for a small digital product',
+          ],
+        },
+        {
+          title: 'Week 2 — Research planning and interview practice',
+          topics: [
+            'Prepare neutral research questions, informed-consent language, and an appropriate participant plan',
+            'Exercise: conduct or simulate a short interview and summarize findings without exposing personal data',
+          ],
+        },
+        {
+          title: 'Week 3 — Synthesizing research',
+          topics: [
+            'Organize observations into themes, user needs, and opportunity statements; avoid treating assumptions as facts',
+            'Deliverable: a concise research summary supported by anonymized notes',
+          ],
+        },
+        {
+          title: 'Week 4 — Information architecture and user flows',
+          topics: [
+            'Create a simple content hierarchy, navigation model, and user flow for the chosen problem',
+            'Exercise: review the flow for missing steps, confusing labels, and accessibility barriers',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Wireframes and visual design (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Sketching and low-fidelity wireframes',
+          topics: [
+            'Explore multiple layout ideas and translate the selected user flow into low-fidelity screens',
+            'Deliverable: a small wireframe set that explains the main task without decorative detail',
+          ],
+        },
+        {
+          title: 'Week 6 — Interaction design and states',
+          topics: [
+            'Map navigation, actions, feedback, errors, empty states, and keyboard interaction',
+            'Exercise: prototype a task flow and review it with a peer using a short observation checklist',
+          ],
+        },
+        {
+          title: 'Week 7 — Visual hierarchy, typography, and color',
+          topics: [
+            'Apply hierarchy, spacing, readable typography, color contrast, and consistent visual language',
+            'Deliverable: a high-fidelity screen set with accessible text and color choices',
+          ],
+        },
+        {
+          title: 'Week 8 — Components and design systems',
+          topics: [
+            'Build reusable components, document variants, and use consistent spacing and naming',
+            'Exercise: create a small design-system page and apply its components to the prototype',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Prototyping and usability evaluation (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Interactive prototyping',
+          topics: [
+            'Connect screens into a realistic prototype with clear transitions and meaningful interaction states',
+            'Deliverable: a clickable prototype covering the primary user journey',
+          ],
+        },
+        {
+          title: 'Week 10 — Usability test planning',
+          topics: [
+            'Write neutral tasks, recruit appropriate test participants, and obtain consent before collecting feedback',
+            'Exercise: run a moderated practice test and record observed behavior rather than guesses',
+          ],
+        },
+        {
+          title: 'Week 11 — Accessibility and inclusive design',
+          topics: [
+            'Review keyboard order, focus visibility, labels, error guidance, text scaling, and contrast',
+            'Deliverable: prioritize accessibility improvements and record how each issue was checked',
+          ],
+        },
+        {
+          title: 'Week 12 — Iteration and design validation',
+          topics: [
+            'Cluster usability findings by severity and frequency; revise the prototype based on evidence',
+            'Exercise: compare before-and-after flows and explain what changed and why',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Handoff and portfolio capstone (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Responsive and cross-platform patterns',
+          topics: [
+            'Adapt layouts for different screen sizes and review touch, keyboard, and pointer interactions',
+            'Deliverable: responsive prototype screens with documented behavior at key breakpoints',
+          ],
+        },
+        {
+          title: 'Week 14 — Design handoff and collaboration',
+          topics: [
+            'Prepare component states, spacing notes, interaction details, and clear questions for developers',
+            'Exercise: review a handoff with a peer and resolve ambiguities before implementation',
+          ],
+        },
+        {
+          title: 'Week 15 — Capstone case study',
+          topics: [
+            'Complete a focused product-design project from problem statement through research, prototype, and test',
+            'Deliverable: a case study that distinguishes research evidence, design decisions, and remaining unknowns',
+          ],
+        },
+        {
+          title: 'Week 16 — Portfolio presentation and review',
+          topics: [
+            'Present the project, usability evidence, accessibility decisions, and the next iteration plan',
+            'Refine the portfolio presentation using instructor and peer feedback',
+          ],
+        },
+      ],
+    },
+  ],
+  'cloud-computing': [
+    {
+      title: 'Month 1 — Cloud foundations and architecture (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — Cloud concepts and service models',
+          topics: [
+            'Study cloud characteristics, regions, availability zones, shared responsibility, and common service models',
+            'Exercise: map a fictional business requirement to suitable cloud service categories',
+          ],
+        },
+        {
+          title: 'Week 2 — Cloud architecture and identity',
+          topics: [
+            'Review account structure, identity, least privilege, roles, and multi-factor authentication concepts',
+            'Deliverable: draw a simple account and access model for a sample project',
+          ],
+        },
+        {
+          title: 'Week 3 — Networking fundamentals',
+          topics: [
+            'Learn virtual networks, subnets, routing, name resolution, and the purpose of security boundaries',
+            'Exercise: diagram a sample application network and identify where access should be limited',
+          ],
+        },
+        {
+          title: 'Week 4 — Compute and application hosting',
+          topics: [
+            'Compare virtual machines, managed application platforms, containers, and serverless services at a high level',
+            'Deliverable: select a hosting approach for a sample workload and explain the trade-offs',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Storage, data, and deployment (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Cloud storage and data protection',
+          topics: [
+            'Compare object, block, and file storage and study encryption, retention, and access-control principles',
+            'Exercise: choose a storage type for sample data and write a basic protection checklist',
+          ],
+        },
+        {
+          title: 'Week 6 — Managed databases and backups',
+          topics: [
+            'Review managed relational and document databases, availability, backup, restore, and data-lifecycle choices',
+            'Deliverable: plan and document a restore test using sample data',
+          ],
+        },
+        {
+          title: 'Week 7 — Deploying a small cloud application',
+          topics: [
+            'Prepare an application, configure runtime settings, and deploy to a training account with instructor guidance',
+            'Exercise: verify the service health, expected behavior, and rollback plan',
+          ],
+        },
+        {
+          title: 'Week 8 — Containers and orchestration concepts',
+          topics: [
+            'Understand container images, registries, orchestration, and the difference between development and production settings',
+            'Deliverable: diagram a containerized sample service and identify its operational dependencies',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Automation, monitoring, and resilience (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Infrastructure automation',
+          topics: [
+            'Study declarative infrastructure, repeatability, review, and change management using a safe training environment',
+            'Exercise: review a small sample configuration and document its resources before applying any changes',
+          ],
+        },
+        {
+          title: 'Week 10 — Logging, metrics, and alerts',
+          topics: [
+            'Learn service logs, metrics, health checks, dashboards, and actionable alert design',
+            'Deliverable: create a monitoring plan for a fictional service with clear alert ownership',
+          ],
+        },
+        {
+          title: 'Week 11 — Reliability and recovery planning',
+          topics: [
+            'Review availability, recovery objectives, redundancy, backup schedules, and tested recovery procedures',
+            'Exercise: use a tabletop outage scenario to identify recovery steps and communication responsibilities',
+          ],
+        },
+        {
+          title: 'Week 12 — Cloud security and governance',
+          topics: [
+            'Apply shared-responsibility concepts to identity, data protection, patching, configuration, and audit evidence',
+            'Deliverable: assess a sample architecture with a defensive security and governance checklist',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Cost, operations, and capstone (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Cost awareness and service selection',
+          topics: [
+            'Estimate common cost drivers, review budgets and alerts, and distinguish forecast from actual usage',
+            'Exercise: compare two architectures against a fictional budget and workload profile',
+          ],
+        },
+        {
+          title: 'Week 14 — Operations and change control',
+          topics: [
+            'Prepare deployment, maintenance, access-review, incident, and rollback procedures',
+            'Deliverable: write an operations runbook for the course project',
+          ],
+        },
+        {
+          title: 'Week 15 — Cloud capstone implementation',
+          topics: [
+            'Deploy a small approved project using appropriate compute, storage, identity, and monitoring services',
+            'Test normal behavior, a planned recovery case, and the project’s documented access boundaries',
+          ],
+        },
+        {
+          title: 'Week 16 — Capstone review and presentation',
+          topics: [
+            'Present the architecture, security and cost decisions, monitoring, and recovery evidence',
+            'Submit a diagram and operations guide, then complete instructor feedback and final assessment',
+          ],
+        },
+      ],
+    },
+  ],
+  'ai-video-creation': [
+    {
+      title: 'Month 1 — Story, planning, and production basics (Weeks 1–4)',
+      weeks: [
+        {
+          title: 'Week 1 — Video purpose and audience',
+          topics: [
+            'Define a video’s audience, message, platform, duration, and success criteria before choosing tools',
+            'Deliverable: write a short creative brief for an original project',
+          ],
+        },
+        {
+          title: 'Week 2 — Script, storyboard, and shot planning',
+          topics: [
+            'Turn a brief into a concise script, storyboard, and practical shot list',
+            'Exercise: plan a short sequence with a clear beginning, middle, and end',
+          ],
+        },
+        {
+          title: 'Week 3 — Media literacy, consent, and rights',
+          topics: [
+            'Review consent, image and voice rights, licensing, attribution, and disclosure when AI-generated media is used',
+            'Deliverable: create a source and permission log for the project’s assets',
+          ],
+        },
+        {
+          title: 'Week 4 — Editing workspace and file management',
+          topics: [
+            'Organize footage, audio, project files, versions, and backups in a predictable editing workflow',
+            'Exercise: assemble a rough cut from supplied or self-created, properly licensed footage',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 2 — Editing, sound, and AI-assisted assets (Weeks 5–8)',
+      weeks: [
+        {
+          title: 'Week 5 — Timeline editing and pacing',
+          topics: [
+            'Trim clips, arrange scenes, use transitions selectively, and keep edits aligned with the intended story',
+            'Deliverable: produce a coherent first edit with a beginning, middle, and end',
+          ],
+        },
+        {
+          title: 'Week 6 — Audio and voice',
+          topics: [
+            'Balance dialogue, music, and effects; reduce distractions and preserve intelligibility',
+            'Exercise: use only approved voice and music assets, documenting any synthetic voice use',
+          ],
+        },
+        {
+          title: 'Week 7 — AI-assisted images and video',
+          topics: [
+            'Explore AI-assisted asset creation with clear prompts, review outputs for errors, and avoid misleading depictions of real people',
+            'Deliverable: compare generated assets with the brief and retain only suitable, rights-cleared results',
+          ],
+        },
+        {
+          title: 'Week 8 — Captions and accessible storytelling',
+          topics: [
+            'Create accurate captions, readable title cards, and visual alternatives for important audio information',
+            'Exercise: review the edit with captions enabled and correct timing, spelling, and contrast issues',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 3 — Refinement and publishing formats (Weeks 9–12)',
+      weeks: [
+        {
+          title: 'Week 9 — Color and visual consistency',
+          topics: [
+            'Balance exposure and color across clips while preserving natural-looking skin tones and brand consistency',
+            'Deliverable: apply a restrained correction pass and compare it with the original footage',
+          ],
+        },
+        {
+          title: 'Week 10 — AI tools for post-production',
+          topics: [
+            'Evaluate transcript, cleanup, and background tools for quality, privacy, and project suitability',
+            'Exercise: inspect tool output manually and correct mistakes before including it in the edit',
+          ],
+        },
+        {
+          title: 'Week 11 — Motion, titles, and brand systems',
+          topics: [
+            'Use titles, simple motion, and brand elements to improve comprehension without distracting from the message',
+            'Deliverable: create a reusable title and lower-third style for the project',
+          ],
+        },
+        {
+          title: 'Week 12 — Feedback and versioning',
+          topics: [
+            'Collect structured feedback, distinguish preferences from brief requirements, and track revisions',
+            'Exercise: produce a second cut and summarize the changes made from review notes',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Month 4 — Final production and portfolio (Weeks 13–16)',
+      weeks: [
+        {
+          title: 'Week 13 — Platform formats and export settings',
+          topics: [
+            'Choose aspect ratio, resolution, frame rate, and delivery format for a stated platform and use case',
+            'Deliverable: export a review copy and verify playback, audio, captions, and file integrity',
+          ],
+        },
+        {
+          title: 'Week 14 — Quality, rights, and final review',
+          topics: [
+            'Use a final checklist for story, accessibility, factual accuracy, permissions, attribution, and AI disclosure',
+            'Exercise: review a peer’s draft and report actionable changes against the agreed brief',
+          ],
+        },
+        {
+          title: 'Week 15 — Capstone production',
+          topics: [
+            'Complete an original short video using a documented mix of self-created, licensed, or appropriately disclosed AI-assisted assets',
+            'Prepare the final edit, captions, thumbnail, and a concise production note',
+          ],
+        },
+        {
+          title: 'Week 16 — Showcase and portfolio handover',
+          topics: [
+            'Present the final video, explain creative and editing choices, and respond to audience feedback',
+            'Submit project files, asset records, exports, and a reflection on improvements for a future production',
+          ],
+        },
+      ],
+    },
+  ],
 };
 
-const scheduleByCourse: Record<string, Course['schedule']> = {
+const courseDuration: CourseDuration = { months: 4, weeks: 16 };
+
+const scheduleByCourse: Partial<Record<CourseSlug, Omit<Course['schedule'], 'duration'>>> = {
   'ai-automation': {
-    duration: '4 weeks / 16 sessions / 24 contact hours',
     frequency: '4 sessions per week',
     sessionLength: '90 minutes per session',
   },
   'backend-development': {
-    duration: '4 months / 16 weeks',
     frequency: '3 one-hour sessions per week',
     sessionLength: '1 hour per session',
   },
   'frontend-development': {
-    duration: '4 months / 16 weeks',
     frequency: '3–4 days per week',
     sessionLength: 'Maximum 1 hour 30 minutes per session',
   },
   cybersecurity: {
-    duration: '4 months / 16 weeks',
     frequency: '4 sessions per week',
     sessionLength: '90 minutes per session',
   },
   'graphic-design-branding': {
-    duration: '4 months / 16 weeks',
     frequency: '4 days per week',
     sessionLength: '90 minutes per session',
   },
   'data-analysis': {
-    duration: '16 weeks',
     frequency: '3 classes per week',
     sessionLength: '90 minutes per class',
   },
 };
 
-const assessmentWeightsByCourse: Record<string, AssessmentWeight[]> = {
+const assessmentWeightsByCourse: Partial<Record<CourseSlug, AssessmentWeight[]>> = {
   'backend-development': [
     { title: 'Weekly builds and debug challenges', weight: '30%' },
     { title: 'Monthly projects (Months 1–3)', weight: '30%' },
@@ -969,7 +2033,7 @@ const assessmentWeightsByCourse: Record<string, AssessmentWeight[]> = {
   ],
 };
 
-const assessmentCriteriaByCourse: Record<string, AssessmentCriterion[]> = {
+const assessmentCriteriaByCourse: Partial<Record<CourseSlug, AssessmentCriterion[]>> = {
   'ai-automation': [
     {
       title: 'Working system',
@@ -1005,9 +2069,12 @@ const assessmentCriteriaByCourse: Record<string, AssessmentCriterion[]> = {
 export const courses: Course[] = COURSE_CATALOG.map((course) => ({
   ...course,
   description: courseDescriptions[course.slug],
-  schedule: scheduleByCourse[course.slug] ?? {
-    frequency: '3–4 days per week',
-    sessionLength: 'Maximum 1 hour 30 minutes per session',
+  schedule: {
+    duration: courseDuration,
+    ...(scheduleByCourse[course.slug] ?? {
+      frequency: '3–4 days per week',
+      sessionLength: 'Maximum 1 hour 30 minutes per session',
+    }),
   },
   curriculum: curriculumByCourse[course.slug],
   assessmentWeights: assessmentWeightsByCourse[course.slug],

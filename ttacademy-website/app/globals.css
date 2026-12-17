@@ -771,14 +771,6 @@ p {
   color: #6d8d27;
 }
 
-.academy-curriculum-coming-soon {
-  border: 1px solid #e6e9ed;
-  border-radius: 8px;
-  padding: 22px;
-  color: #566176;
-  font-size: 14px;
-}
-
 .academy-curriculum-sections {
   display: grid;
   gap: 12px;

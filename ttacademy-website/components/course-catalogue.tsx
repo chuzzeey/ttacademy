@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { Course } from '../lib/content';
 import { courseIcons } from '../../lib/course-icons';
+import CourseDurationBadge from '../../components/course-duration-badge';
 
 const courseTabs = [
   { id: 'overview', label: 'Overview' },
@@ -52,6 +53,7 @@ function CourseCard({ course, onApply }: CourseCardProps) {
         />
       </Link>
       <div className="academy-course-card-content">
+        <CourseDurationBadge duration={course.schedule.duration} />
         <div className="academy-course-title-row">
           <span className="academy-course-title-icon" aria-hidden="true">
             <CourseIcon size={20} strokeWidth={1.8} />
@@ -120,12 +122,6 @@ export function CourseCatalogue({
 }
 
 function CourseCurriculum({ course }: { course: Course }) {
-  if (!course.curriculum) {
-    return (
-      <p className="academy-curriculum-coming-soon">Curriculum coming soon.</p>
-    );
-  }
-
   return (
     <div className="academy-curriculum-sections">
       {course.curriculum.map((section) => (
@@ -254,7 +250,7 @@ export function CourseDetails({
         {activeTab === 'schedule' && (
           <div className="academy-course-info-panel">
             <h2>Class Schedule</h2>
-            {course.schedule.duration && <p>Course duration: {course.schedule.duration}</p>}
+            <p>Course duration: {course.schedule.duration.months} months / {course.schedule.duration.weeks} weeks</p>
             <p>Mode of learning: Live virtual classes</p>
             <p>Class frequency: {course.schedule.frequency}</p>
             <p>Class duration: {course.schedule.sessionLength}</p>
