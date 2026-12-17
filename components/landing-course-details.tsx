@@ -125,6 +125,8 @@ export default function LandingCourseDetails({
               alt={image.alt}
               fill
               sizes="(max-width: 760px) 100vw, 36vw"
+              loading="eager"
+              fetchPriority="high"
               className={`landing-photo${isInfographicCourse ? ' landing-photo--infographic' : ''}`}
               style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
             />

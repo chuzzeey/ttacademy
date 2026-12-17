@@ -5,6 +5,7 @@ import { Play } from 'lucide-react'
 
 export default function LandingVideo({ autoPlay = true }: { autoPlay?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [isNearViewport, setIsNearViewport] = useState(false)
   const [playbackBlocked, setPlaybackBlocked] = useState(false)
 
   const startPlayback = () => {
@@ -19,7 +20,26 @@ export default function LandingVideo({ autoPlay = true }: { autoPlay?: boolean }
   }
 
   useEffect(() => {
-    if (!autoPlay) return
+    const video = videoRef.current
+    if (!video) return
+
+    if (!('IntersectionObserver' in window)) {
+      setIsNearViewport(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setIsNearViewport(true)
+      observer.disconnect()
+    }, { rootMargin: '200px' })
+
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!autoPlay || !isNearViewport) return
 
     const video = videoRef.current
     if (!video) return
@@ -34,16 +54,16 @@ export default function LandingVideo({ autoPlay = true }: { autoPlay?: boolean }
     void video.play()
       .then(() => setPlaybackBlocked(false))
       .catch(() => setPlaybackBlocked(true))
-  }, [autoPlay])
+  }, [autoPlay, isNearViewport])
 
   return (
     <>
       <video
         ref={videoRef}
-        autoPlay={autoPlay}
         controls
         playsInline
-        preload={autoPlay ? 'auto' : 'metadata'}
+        preload={isNearViewport ? 'metadata' : 'none'}
+        poster="/landing-images/hero-data-professional.webp"
         muted={false}
         onPlaying={() => setPlaybackBlocked(false)}
         aria-label="Video about accessible learning at Tech Trailblazer Academy"

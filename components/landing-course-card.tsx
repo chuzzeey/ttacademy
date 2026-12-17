@@ -30,7 +30,8 @@ export default function LandingCourseCard({
             src={image.src}
             alt={image.alt}
             fill
-            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            sizes="(max-width: 760px) calc(100vw - clamp(2.5rem, 8vw, 6.75rem)), (max-width: 1100px) calc((100vw - clamp(2.5rem, 8vw, 6.75rem) - 1.25rem) / 2), calc((min(100vw, 1320px) - clamp(2.5rem, 8vw, 6.75rem) - 2.5rem) / 3)"
+            loading="lazy"
             className={`landing-photo${isInfographicCourse ? ' landing-photo--infographic' : ''}`}
             style={isInfographicCourse ? { objectFit: 'contain', backgroundColor: '#1b191e' } : undefined}
           />
